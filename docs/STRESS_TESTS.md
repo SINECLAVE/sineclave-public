@@ -53,7 +53,7 @@ then repeated on the fixed release.
 
 - **Capacity.** More than 300,000 users per cluster is still a **model** built from measured costs, not a load-test
   result; a production load test is the next step (see [MEASUREMENTS.md](MEASUREMENTS.md)).
-- **Sineclave Pay Node** is in an internal pilot against a simulated bank endpoint; no figures are published for it yet.
+- **Sineclave Pay Node** is in an internal pilot against a simulated bank endpoint; its throughput figure is in [MEASUREMENTS.md](MEASUREMENTS.md) and is not a fault-injection result.
 - The test harness and full reports are available to qualified buyers under NDA.
 
 For the cost of the underlying post-quantum primitives, see [`benchmarks/`](../benchmarks/), which anyone

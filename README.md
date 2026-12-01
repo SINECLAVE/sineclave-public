@@ -53,7 +53,7 @@ More open-source verification tools will be added here as they are released.
 |---|---|
 | Production cluster | live — Rust core on all nodes, post-quantum signatures enabled |
 | Sineclave Trust Node | live — KMIP and PKCS#11, post-quantum time-stamps, code signing approved on a phone, public transparency log |
-| Sineclave Pay Node | internal pilot against a simulated bank endpoint; details under NDA |
+| Sineclave Pay Node | internal pilot against a simulated bank endpoint — measured there: more than 50,000 payment messages per second on one 4 vCPU server (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); details under NDA |
 | Sineclave Store Node | public test server live — try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/) |
 | Independent cryptographic audit | next step; the auditor's summary will be published here |
 | Capacity | more than 300,000 users per cluster on 4 vCPU / 8 GB servers — a model from measured costs; a production load test is the next step |
