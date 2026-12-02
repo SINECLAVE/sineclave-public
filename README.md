@@ -10,7 +10,7 @@ This repository holds what can be read and checked in public. The core of Sinecl
 **the full source code is available to qualified buyers and their reviewers under a mutual NDA**
 (read-only access, protocol specification, test reports and a live session on the production cluster).
 
-## One platform, seven pillars
+## One platform, eight pillars
 
 | | Pillar | What it does |
 |---|---|---|
@@ -21,6 +21,7 @@ This repository holds what can be read and checked in public. The core of Sinecl
 | 05 | **Sineclave Trust Node** | Keys, signatures and post-quantum time-stamps for the systems you already run, through KMIP and PKCS#11 |
 | 06 | **Sineclave Pay Node** | Post-quantum protection for card payments, with every transaction sealed and auditable — in internal pilot |
 | 07 | **Sineclave Store Node** | Storage servers that keep no key: taken away or copied, their disks hold only ciphertext — public test server open |
+| 08 | **Sineclave Lock** | A server that cannot be read unless you allow it: every start waits for approval, and one command locks it — prototype, in development |
 
 ## Try it
 
@@ -31,6 +32,15 @@ Two public services, open to everyone. The quickest way is in your browser, with
   stored on a public test server: [`examples/store-node/`](examples/store-node/).
 - **Post-quantum time-stamps.** Time-stamp any file with Sineclave Trust Node and verify the result with nothing but
   OpenSSL: [`examples/verify-timestamp/`](examples/verify-timestamp/).
+
+## Sineclave Lock (prototype, in development)
+
+Lock keeps a server's disk encrypted with a key that is not stored on the server. The server waits for its
+administrator's approval at every start; withdrawing the approval locks it within about half a minute, and a new
+approval brings the same data back. Lock protects data on a server that is off or locked, and lets you lock a running
+one; it does not protect against someone who already controls a running, unlocked server.
+
+The software is not published here. A guided trial is available on request: info@marant.hr
 
 ## Contents
 
@@ -55,6 +65,7 @@ More open-source verification tools will be added here as they are released.
 | Sineclave Trust Node | live — KMIP and PKCS#11, post-quantum time-stamps, code signing approved on a phone, public transparency log |
 | Sineclave Pay Node | internal pilot against a simulated bank endpoint — measured there: more than 50,000 payment messages per second on one 4 vCPU server (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); details under NDA |
 | Sineclave Store Node | public test server live — try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/) |
+| Sineclave Lock | prototype — tested by us on one cloud server (Ubuntu 24.04, December 2026) for a data disk and for the system disk; not yet tested on servers with existing data that cannot be reinstalled, or on Windows; no independent review |
 | Independent cryptographic audit | next step; the auditor's summary will be published here |
 | Capacity | more than 300,000 users per cluster on 4 vCPU / 8 GB servers — a model from measured costs; a production load test is the next step |
 | Scaling with cores | each server spreads its cryptographic work across all CPU cores, so per-cluster capacity grows with core count |
