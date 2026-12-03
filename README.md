@@ -65,7 +65,7 @@ More open-source verification tools will be added here as they are released.
 | Sineclave Trust Node | live — KMIP and PKCS#11, post-quantum time-stamps, code signing approved on a phone, public transparency log |
 | Sineclave Pay Node | internal pilot against a simulated bank endpoint — measured there: more than 50,000 payment messages per second on one 4 vCPU server (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); details under NDA |
 | Sineclave Store Node | public test server live — try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/) |
-| Sineclave Lock | prototype — tested by us on one cloud server (Ubuntu 24.04, December 2026) for a data disk and for the system disk; not yet tested on servers with existing data that cannot be reinstalled, or on Windows; no independent review |
+| Sineclave Lock | prototype — tested by us on one cloud server (Ubuntu 24.04, December 2026) for a data disk and for the system disk, including a server that already held data, converted in place without reinstalling it; not yet tested on Windows; no independent review |
 | Independent cryptographic audit | next step; the auditor's summary will be published here |
 | Capacity | more than 300,000 users per cluster on 4 vCPU / 8 GB servers — a model from measured costs; a production load test is the next step |
 | Scaling with cores | each server spreads its cryptographic work across all CPU cores, so per-cluster capacity grows with core count |
