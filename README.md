@@ -25,13 +25,17 @@ This repository holds what can be read and checked in public. The core of Sinecl
 
 ## Try it
 
-Two public services, open to everyone. The quickest way is in your browser, with nothing to install:
+Public services, open to everyone. The quickest way is in your browser, with nothing to install:
 **[sineclave.com/try](https://sineclave.com/try/)**.
 
 - **Post-quantum encryption of your files, on a server that keeps no key.** Your file is encrypted on your device and
   stored on a public test server: [`examples/store-node/`](examples/store-node/).
 - **Post-quantum time-stamps.** Time-stamp any file with Sineclave Trust Node and verify the result with nothing but
   OpenSSL: [`examples/verify-timestamp/`](examples/verify-timestamp/).
+- **The public log.** Every time-stamp and signature issued by Sineclave Trust Node is written to a public log. Check
+  the log, post-quantum signature included, and look a file up in it: in your browser at
+  **[sineclave.com/verify](https://sineclave.com/verify/)**, or with one script in
+  [`examples/verify-log/`](examples/verify-log/).
 
 ## Sineclave Lock (prototype)
 
@@ -53,6 +57,7 @@ The software is not published here. A guided trial is available on request: info
 | [`benchmarks/`](benchmarks/) | Timings of the post-quantum primitives (ML-KEM, ML-DSA, hybrid TLS 1.3), including the FIPS 140-3 validated module |
 | [`tools/pq-bench/`](tools/pq-bench/) | Open-source (Apache-2.0) benchmark program that produced them — build and run it yourself |
 | [`examples/verify-timestamp/`](examples/verify-timestamp/) | Get and verify a post-quantum RFC 3161 time-stamp from the public Trust Node, using OpenSSL only |
+| [`examples/verify-log/`](examples/verify-log/) | Check the public log of Sineclave Trust Node (ECDSA P-384 and ML-DSA-65 signatures, every entry) and look a file up in it, with one script |
 | [`examples/store-node/`](examples/store-node/) | Encrypt a file with post-quantum cryptography on your own computer and store it on the public test server, with one script |
 | [`SECURITY.md`](SECURITY.md) | How to report a security issue |
 
@@ -63,7 +68,7 @@ More open-source verification tools will be added here as they are released.
 | Area | Status |
 |---|---|
 | Production cluster | live — Rust core on all nodes, post-quantum signatures enabled |
-| Sineclave Trust Node | live — KMIP and PKCS#11, post-quantum time-stamps, code signing approved on a phone, public transparency log |
+| Sineclave Trust Node | live — KMIP and PKCS#11, post-quantum time-stamps, code signing approved on a phone, public transparency log that anyone can check at [sineclave.com/verify](https://sineclave.com/verify/) or with [`examples/verify-log/`](examples/verify-log/) |
 | Sineclave Pay Node | internal pilot against simulated bank and processor endpoints — measured there: more than 50,000 payment messages per second on one 4 vCPU server; endpoints limited to TLS 1.2 and RSA certificates unchanged; redundant pair tested (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); not yet tested with a real bank or processor; details under NDA |
 | Sineclave Store Node | public test server live — try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/) |
 | Sineclave Lock | prototype — tested by us on one cloud server (Ubuntu 24.04, December 2026) for a data disk and for the system disk, including a server that already held data, converted in place without reinstalling it; not yet tested on Windows; no independent review |
