@@ -11,7 +11,8 @@ downloads the log and checks it on your computer:
   4. that nothing this computer saw on an earlier run has been changed or removed.
 
 Give it files and it also tells you whether each one was time-stamped or signed. Only fingerprints are compared;
-the files are read on your computer and never sent.
+the files are read on your computer and never sent. Give it the file itself; if you give it a time-stamp token
+(.tsr) instead, it looks the token up and tells you which file fingerprint the token covers.
 
     python sineclave_verify_log.py                   check the log
     python sineclave_verify_log.py contract.pdf      check the log, then look the file up in it
@@ -195,8 +196,62 @@ def load(head_file=None, entries_file=None):
     return head, entries
 
 
+def _tlv(b, o):
+    tag, l, s = b[o], b[o + 1], o + 2
+    if l & 0x80:
+        n = l & 0x7F
+        l, s = int.from_bytes(b[s:s + n], "big"), s + n
+    if s + l > len(b):
+        raise ValueError("not DER")
+    return tag, s, s + l
+
+
+def _children(b, start, end):
+    out, o = [], start
+    while o < end:
+        t = _tlv(b, o)
+        out.append(t)
+        o = t[2]
+    return out
+
+
+def token_of(b):
+    """If the bytes are an RFC 3161 time-stamp reply or token: (signed statement, hash of the file it covers); else None."""
+    try:
+        if not 200 <= len(b) <= 65536 or b[0] != 0x30:
+            return None
+        top = _tlv(b, 0)
+        kids = _children(b, top[1], top[2])
+        token = top
+        if len(kids) > 1 and kids[0][0] == 0x30 and b[kids[0][1]] == 0x02:      # a full reply: status first
+            token = kids[1]
+        signed = _children(b, *_children(b, token[1], token[2])[1][1:])[0]       # ContentInfo -> [0] -> SignedData
+        encap = _children(b, signed[1], signed[2])[2]
+        octets = _children(b, *_children(b, encap[1], encap[2])[1][1:])[0]       # OCTET STRING holding TSTInfo
+        info = b[octets[1]:octets[2]]
+        f = _children(info, *_tlv(info, 0)[1:])
+        imp = _children(info, f[2][1], f[2][2])
+        if f[1][0] != 0x06 or imp[1][0] != 0x04:
+            return None
+        return info, info[imp[1][1]:imp[1][2]].hex()
+    except (ValueError, IndexError):
+        return None
+
+
 def look_up(path, entries):
     """Print what the log holds for this file. -> True if found."""
+    if os.path.getsize(path) <= 65536:
+        tok = token_of(Path(path).read_bytes())
+        if tok:
+            tst = hashlib.sha256(tok[0]).hexdigest()
+            hit = [e for e in entries if e.get("vrsta") == "zig" and e.get("tst_sha256") == tst]
+            print(f"{path}\n  [NOTE] this is a time-stamp token, not the file it was made for")
+            if hit:
+                print(f"  [OK  ] the token is in the log: issued on {when(hit[0]['t'])}, entry #{hit[0]['i']}")
+            else:
+                print("  [NONE] the log has no entry for this token")
+            print(f"  It covers a file with the fingerprint {tok[1]}")
+            return bool(hit)
     h = {a: hashlib.new(a) for a in ("sha256", "sha384", "sha512")}
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):

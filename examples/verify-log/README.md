@@ -30,7 +30,9 @@ offers to install any that are missing.
    verified in `~/.sineclave-verify-log.json`.
 
 For a file, the script computes its fingerprints on your computer and looks them up in the log. The file is never
-sent. A file changed by a single byte has a different fingerprint and is not found.
+sent. A file changed by a single byte has a different fingerprint and is not found. Give it the file itself, not the
+`.tsr` saved next to it; if you do give it a time-stamp token, the script says so, looks the token up and prints the
+fingerprint of the file the token covers.
 
 Example output:
 
