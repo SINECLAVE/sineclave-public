@@ -30,6 +30,18 @@ Public services, open to everyone. The quickest way is in your browser, with not
 
 - **Post-quantum encryption of your files, on a server that keeps no key.** Your file is encrypted on your device and
   stored on a public test server: [`examples/store-node/`](examples/store-node/).
+- **Four things to try on the production cluster**, in your browser, with a short text of your own:
+  - **Post-quantum time lock.** Nobody opens it before the time you set.
+  - **Post-quantum send with revoke.** A link that expires, counts its openings, and that you can take back.
+  - **Post-quantum provable erasure.** The key is destroyed and you get a receipt signed with ML-DSA-65, which your
+    browser checks in front of you.
+  - **Post-quantum remote lock.** A test server that can no longer open its own data once you lock it, and can again
+    once you unlock it.
+
+  The text is sealed with AES-256, the key travels only under ML-KEM (NIST FIPS 203), and every rule, order and receipt
+  is signed with ML-DSA (NIST FIPS 204). In this demonstration the test server encrypts for you and your browser reaches
+  it over ordinary HTTPS; in the Sineclave applications the text is sealed on your device. Text only, with limits on
+  size, lifetime and number, set by us for the public demonstration.
 - **Post-quantum time-stamps.** Time-stamp any file with Sineclave Trust Node and verify the result with nothing but
   OpenSSL: [`examples/verify-timestamp/`](examples/verify-timestamp/).
 - **The public log.** Every time-stamp and signature issued by Sineclave Trust Node is written to a public log. Check
@@ -71,6 +83,7 @@ More open-source verification tools will be added here as they are released.
 | Sineclave Trust Node | live — KMIP and PKCS#11, post-quantum time-stamps, code signing approved on a phone, public transparency log that anyone can check at [sineclave.com/verify](https://sineclave.com/verify/) or with [`examples/verify-log/`](examples/verify-log/) |
 | Sineclave Pay Node | internal pilot against simulated bank and processor endpoints — measured there: more than 50,000 payment messages per second on one 4 vCPU server; endpoints limited to TLS 1.2 and RSA certificates unchanged; redundant pair tested (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); not yet tested with a real bank or processor; details under NDA |
 | Sineclave Store Node | public test server live — try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/) |
+| Public demonstrations on the production cluster | live — time lock, send with revoke, provable erasure and remote lock, in your browser at [sineclave.com/try](https://sineclave.com/try/); text only, limited on purpose |
 | Sineclave Lock | prototype — tested by us on one cloud server (Ubuntu 24.04, December 2026) for a data disk and for the system disk, including a server that already held data, converted in place without reinstalling it; not yet tested on Windows; no independent review |
 | Independent cryptographic audit | next step; the auditor's summary will be published here |
 | Capacity | more than 300,000 users per cluster on 4 vCPU / 8 GB servers — a model from measured costs; a production load test is the next step |
