@@ -10,7 +10,7 @@ This repository holds what can be read and checked in public. The core of Sinecl
 **the full source code is available to qualified buyers and their reviewers under a mutual NDA**
 (read-only access, protocol specification, test reports and a live session on the production cluster).
 
-## One platform, eight pillars
+## One platform, nine pillars
 
 | | Pillar | What it does |
 |---|---|---|
@@ -22,6 +22,7 @@ This repository holds what can be read and checked in public. The core of Sinecl
 | 06 | **Sineclave Pay Node** | A post-quantum link between two sites, for systems that cannot be changed; measured on payment traffic — in internal pilot |
 | 07 | **Sineclave Store Node** | Storage servers that keep no key: taken away or copied, their disks hold only ciphertext — public test server open |
 | 08 | **Sineclave Lock** | A server that cannot be read unless you allow it: every start waits for approval, and one command locks it — prototype |
+| 09 | **Sineclave Satcom** | A post-quantum link for satellites in low orbit: it starts with nobody on board and carries on through the silence between passes — prototype |
 
 ## Try it
 
@@ -59,6 +60,25 @@ one; it does not protect against someone who already controls a running, unlocke
 
 The software is not published here. A guided trial is available on request: info@marant.hr
 
+## Sineclave Satcom (prototype)
+
+A satellite in low orbit is in reach of a ground station for only minutes at a time, and what it sends can be
+recorded today and read on the day a quantum computer arrives. Satcom protects that link with post-quantum key
+agreement (ML-KEM-768) and post-quantum signatures (ML-DSA), with no hardware security module to fly. The node
+starts by itself, with nobody on board to unlock it, and carries on through the silence between passes; the keys
+for each pass are agreed fresh, so nothing that could open an earlier pass stays on board.
+
+Measured by us in December 2026: an unattended start in 3.4 to 4.5 seconds on an ARM server; a signed audit trail
+of 1,040,002 records verified end to end with a size limit in place; a node left out of reach for more than an
+hour and a half reported as expected and resuming by itself. On a Raspberry Pi 3 (Cortex-A53, 1.2 GHz, 1 GB RAM)
+a single core carried about 3,700 messages per second of 300 bytes with a median round trip of 4 ms, with key
+agreement at 0.13 to 0.40 ms and a signature at 2.4 ms, the cryptography running in FIPS mode.
+
+What has not been done: a real satellite link, radiation-tolerant flight hardware, and any independent review.
+The links were simulated and the figures come from small ARM computers on the ground. **Satcom has not flown.**
+
+The software is not published here. The measurement report is available on request: info@marant.hr
+
 ## Contents
 
 | Path | What it is |
@@ -85,6 +105,7 @@ More open-source verification tools will be added here as they are released.
 | Sineclave Store Node | public test server live — try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/) |
 | Public demonstrations on the production cluster | live — time lock, send with revoke, provable erasure and remote lock, in your browser at [sineclave.com/try](https://sineclave.com/try/); text only, limited on purpose |
 | Sineclave Lock | prototype — tested by us on one cloud server (Ubuntu 24.04, December 2026) for a data disk and for the system disk, including a server that already held data, converted in place without reinstalling it; not yet tested on Windows; no independent review |
+| Sineclave Satcom | prototype — unattended start in 3.4 to 4.5 s on an ARM server, a signed audit trail of 1,040,002 records verified end to end, and a node out of reach for more than an hour and a half resuming by itself; measured by us on small ARM computers over simulated links; it has not flown, and there is no independent review |
 | Independent cryptographic audit | next step; the auditor's summary will be published here |
 | Capacity | more than 300,000 users per cluster on 4 vCPU / 8 GB servers — a model from measured costs; a production load test is the next step |
 | Scaling with cores | each server spreads its cryptographic work across all CPU cores, so per-cluster capacity grows with core count |
