@@ -118,7 +118,7 @@ More open-source verification tools will be added here as they are released.
 - **Per cluster.** More than 300,000 users per cluster on 4 vCPU / 8 GB servers. This is a model built from costs
   measured on the real system, not yet a load-test result; a production load test is the next step.
 - **Larger servers.** Each node spreads its cryptographic work across all CPU cores, so the capacity of a cluster
-  grows with core count. Measured on a test cluster: CPU time on the part of each request that must run in order
+  grows with core count. Measured on a test cluster: the CPU time per request that cannot be shared between cores
   fell by about 60 %, with 0 errors.
 - **One core against four.** On a production node (4 vCPU, FIPS mode) four cores did 3.6 to 4.1 times the
   post-quantum work of one: 80,271 instead of 21,484 ML-KEM-768 key encapsulations per second, 3,773 instead of 998

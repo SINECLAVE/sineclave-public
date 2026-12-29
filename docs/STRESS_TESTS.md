@@ -43,9 +43,7 @@ in one of these ways:
 | Regression suite, both implementations of the key-service node | 63 / 63 and 53 / 53 passing |
 
 These cross-checks compare two independently written implementations of the same node. The server programs in
-production are built against the FIPS 140-3 validated module only. All cryptography sits behind one interface and
-every record carries a format version, so an algorithm can be replaced, or a new one added, as a planned upgrade
-rather than a redesign.
+production are built against the FIPS 140-3 validated module only. An algorithm can be replaced, or a new one added, as a planned upgrade rather than a redesign.
 
 ## Added in December 2026
 
@@ -55,7 +53,7 @@ Run on the release that went to production on 28 December 2026.
 
 | Test | Result |
 |---|---|
-| **Production cluster:** every board node and every key-service node replaced with the new release, one node at a time, while the cluster stayed in service (28 December 2026) | the cluster stayed in its normal state throughout; no node was excluded; every node rejoined by itself |
+| **Production cluster:** every node replaced with the new release, one node at a time, while the cluster stayed in service (28 December 2026) | the cluster stayed in its normal state throughout; no node was excluded; every node rejoined by itself |
 | The same sequence rehearsed beforehand on a test cluster, with a protected read checked after every step | every read correct |
 
 ### Losing key-service nodes
