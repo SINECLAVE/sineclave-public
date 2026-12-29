@@ -120,8 +120,9 @@ More open-source verification tools will be added here as they are released.
 - **Larger servers.** Each node spreads its cryptographic work across all CPU cores, so the capacity of a cluster
   grows with core count. Measured on a test cluster: CPU time on the part of each request that must run in order
   fell by about 60 %, with 0 errors.
-- **Many protected objects.** A cluster node was tested with one million protected objects: stored in 0.7 s,
-  read back in 35 ms, memory steady at about 1.2 GB, nothing refused (our own test,
+- **Many protected objects.** A cluster node was tested with 100,000 to one million protected objects. Storing
+  took 85 ms at 100,000, 0.15 s at 250,000 and 0.7 s at one million; reading back took 4 ms, 23 ms and 35 ms.
+  At one million, memory stayed steady at about 1.2 GB and nothing was refused (our own test,
   December 2026, two nodes on one machine). A whole cluster has not yet been run at that size.
 - **Upper limit today.** With the current release one cluster carries about two million protected objects.
   Raising that limit is planned. The code sets no limit on the number of clusters, so capacity beyond one
