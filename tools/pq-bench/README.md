@@ -16,6 +16,7 @@ It contains no Sineclave protocol code — only calls to public libraries — so
 cargo run --release                          # table on screen
 cargo run --release -- --json result.json    # also save JSON
 cargo run --release -- --quick               # fewer repetitions
+cargo run --release -- --all-cores           # also: one thread against all logical CPUs
 cargo run --release --features fips          # FIPS 140-3 validated AWS-LC module, in FIPS mode
 ```
 

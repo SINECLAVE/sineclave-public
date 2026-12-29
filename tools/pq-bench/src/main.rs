@@ -1,5 +1,5 @@
 //! sineclave-pq-bench — micro-benchmarks of standard primitives (no Sineclave protocol code).
-//! Usage: sineclave-pq-bench [--json out.json] [--quick]
+//! Usage: sineclave-pq-bench [--json out.json] [--quick] [--all-cores]
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -73,19 +73,53 @@ fn simetricno(r: &mut Vec<Rez>, s: usize) {
     dodaj(r, "Hash", "SHA3-256, 1 MiB (sha3, pure Rust)", us, &format!("{:.0} MB/s", (1 << 20) as f64 / us));
 }
 
-fn tls(r: &mut Vec<Rez>, s: usize) {
-    use rustls::crypto::aws_lc_rs::{self as p, kx_group};
-    use rustls::pki_types::{PrivateKeyDer, PrivatePkcs8KeyDer, ServerName};
+type KxGrupa = &'static dyn rustls::crypto::SupportedKxGroup;
+
+/// Server and client configuration for one key-exchange group, with a fresh self-signed certificate.
+fn tls_konf(g: KxGrupa) -> (Arc<rustls::ServerConfig>, Arc<rustls::ClientConfig>) {
+    use rustls::pki_types::{PrivateKeyDer, PrivatePkcs8KeyDer};
     let ck = rcgen::generate_simple_self_signed(vec!["bench.local".into()]).unwrap();
     let cert = ck.cert.der().clone();
     let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(ck.key_pair.serialize_der()));
     let mut korijeni = rustls::RootCertStore::empty();
     korijeni.add(cert.clone()).unwrap();
     #[cfg(feature = "fips")]
-    let osnova = || rustls::crypto::default_fips_provider();
+    let osnova = rustls::crypto::default_fips_provider();
     #[cfg(not(feature = "fips"))]
-    let osnova = || p::default_provider();
-    let mut grupe: Vec<(&str, &'static dyn rustls::crypto::SupportedKxGroup, &str)> = vec![
+    let osnova = rustls::crypto::aws_lc_rs::default_provider();
+    let prov = Arc::new(rustls::crypto::CryptoProvider { kx_groups: vec![g], ..osnova });
+    let sc = Arc::new(rustls::ServerConfig::builder_with_provider(prov.clone())
+        .with_protocol_versions(&[&rustls::version::TLS13]).unwrap()
+        .with_no_client_auth().with_single_cert(vec![cert], key).unwrap());
+    let cc = Arc::new(rustls::ClientConfig::builder_with_provider(prov)
+        .with_protocol_versions(&[&rustls::version::TLS13]).unwrap()
+        .with_root_certificates(korijeni).with_no_client_auth());
+    (sc, cc)
+}
+
+/// One full TLS 1.3 handshake in memory; returns the bytes exchanged.
+fn rukuj(sc: &Arc<rustls::ServerConfig>, cc: &Arc<rustls::ClientConfig>) -> usize {
+    use rustls::pki_types::ServerName;
+    let mut c = rustls::ClientConnection::new(cc.clone(), ServerName::try_from("bench.local").unwrap()).unwrap();
+    let mut sv = rustls::ServerConnection::new(sc.clone()).unwrap();
+    let mut ukupno = 0usize;
+    while c.is_handshaking() || sv.is_handshaking() {
+        let mut b = Vec::new();
+        while c.wants_write() { c.write_tls(&mut b).unwrap(); }
+        ukupno += b.len();
+        if !b.is_empty() { sv.read_tls(&mut &b[..]).unwrap(); sv.process_new_packets().unwrap(); }
+        let mut b = Vec::new();
+        while sv.wants_write() { sv.write_tls(&mut b).unwrap(); }
+        ukupno += b.len();
+        if !b.is_empty() { c.read_tls(&mut &b[..]).unwrap(); c.process_new_packets().unwrap(); }
+    }
+    ukupno
+}
+
+fn tls(r: &mut Vec<Rez>, s: usize) {
+    use rustls::crypto::aws_lc_rs::kx_group;
+    #[allow(unused_mut)]
+    let mut grupe: Vec<(&str, KxGrupa, &str)> = vec![
         ("X25519MLKEM768 (hybrid PQ)", kx_group::X25519MLKEM768, "post-quantum"),
         ("SECP256R1MLKEM768 (hybrid PQ)", kx_group::SECP256R1MLKEM768, "post-quantum"),
         ("SECP256R1 (classical)", kx_group::SECP256R1, "not post-quantum"),
@@ -93,32 +127,88 @@ fn tls(r: &mut Vec<Rez>, s: usize) {
     #[cfg(not(feature = "fips"))]
     grupe.push(("X25519 (classical)", kx_group::X25519, "not post-quantum"));
     for (ime, g, nap) in grupe {
-        let prov = Arc::new(rustls::crypto::CryptoProvider { kx_groups: vec![g], ..osnova() });
-        let sc = Arc::new(rustls::ServerConfig::builder_with_provider(prov.clone())
-            .with_protocol_versions(&[&rustls::version::TLS13]).unwrap()
-            .with_no_client_auth().with_single_cert(vec![cert.clone()], key.clone_key()).unwrap());
-        let cc = Arc::new(rustls::ClientConfig::builder_with_provider(prov)
-            .with_protocol_versions(&[&rustls::version::TLS13]).unwrap()
-            .with_root_certificates(korijeni.clone()).with_no_client_auth());
+        let (sc, cc) = tls_konf(g);
         let mut bajtova = 0usize;
-        let us = mjeri(s, 5, || {
-            let mut c = rustls::ClientConnection::new(cc.clone(), ServerName::try_from("bench.local").unwrap()).unwrap();
-            let mut sv = rustls::ServerConnection::new(sc.clone()).unwrap();
-            let mut ukupno = 0usize;
-            while c.is_handshaking() || sv.is_handshaking() {
-                let mut b = Vec::new();
-                while c.wants_write() { c.write_tls(&mut b).unwrap(); }
-                ukupno += b.len();
-                if !b.is_empty() { sv.read_tls(&mut &b[..]).unwrap(); sv.process_new_packets().unwrap(); }
-                let mut b = Vec::new();
-                while sv.wants_write() { sv.write_tls(&mut b).unwrap(); }
-                ukupno += b.len();
-                if !b.is_empty() { c.read_tls(&mut &b[..]).unwrap(); c.process_new_packets().unwrap(); }
-            }
-            bajtova = ukupno;
-        });
+        let us = mjeri(s, 5, || { bajtova = rukuj(&sc, &cc); });
         dodaj(r, "TLS 1.3", &format!("full handshake, {ime}"), us, &format!("{nap}; {bajtova} B on the wire, both sides on one core"));
     }
+}
+
+/// Total operations per second with `dretve` threads running the same operation for `sek` seconds.
+/// Each thread builds its own keys first (not timed); all threads start together.
+fn propusnost(dretve: usize, sek: f64, tvornica: &(dyn Fn() -> Box<dyn FnMut()> + Sync)) -> f64 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    let ukupno = AtomicU64::new(0);
+    let start = std::sync::Barrier::new(dretve);
+    std::thread::scope(|sc| {
+        for _ in 0..dretve {
+            sc.spawn(|| {
+                let mut f = tvornica();
+                for _ in 0..3 { f(); }
+                start.wait();
+                let kraj = Instant::now() + Duration::from_secs_f64(sek);
+                let mut n = 0u64;
+                while Instant::now() < kraj { f(); n += 1; }
+                ukupno.fetch_add(n, Ordering::Relaxed);
+            });
+        }
+    });
+    ukupno.load(Ordering::Relaxed) as f64 / sek
+}
+
+struct Vise { ime: &'static str, jedna: f64, sve: f64 }
+
+/// The same operations on one thread and on every logical CPU at once.
+fn sve_jezgre(dretve: usize, sek: f64) -> Vec<Vise> {
+    type Tv = Box<dyn Fn() -> Box<dyn FnMut()> + Sync>;
+    let popis: Vec<(&'static str, Tv)> = vec![
+        ("ML-KEM-768 encaps (AWS-LC)", Box::new(|| {
+            use aws_lc_rs::kem::{DecapsulationKey, ML_KEM_768};
+            let ek = DecapsulationKey::generate(&ML_KEM_768).unwrap().encapsulation_key().unwrap();
+            Box::new(move || { let _ = ek.encapsulate().unwrap(); })
+        })),
+        ("ML-KEM-768 decaps (AWS-LC)", Box::new(|| {
+            use aws_lc_rs::kem::{DecapsulationKey, ML_KEM_768};
+            let dk = DecapsulationKey::generate(&ML_KEM_768).unwrap();
+            let (ct, _) = dk.encapsulation_key().unwrap().encapsulate().unwrap();
+            let ctb = ct.as_ref().to_vec();
+            Box::new(move || { let _ = dk.decapsulate(ctb.as_slice().into()).unwrap(); })
+        })),
+        ("ML-DSA-65 sign, 64 B (fips204)", Box::new(|| {
+            use fips204::ml_dsa_65;
+            use fips204::traits::Signer;
+            let (_, sk) = ml_dsa_65::try_keygen().unwrap();
+            Box::new(move || { let _ = sk.try_sign(&[7u8; 64], b"").unwrap(); })
+        })),
+        ("ML-DSA-65 verify (fips204)", Box::new(|| {
+            use fips204::ml_dsa_65;
+            use fips204::traits::{Signer, Verifier};
+            let (pk, sk) = ml_dsa_65::try_keygen().unwrap();
+            let sig = sk.try_sign(&[7u8; 64], b"").unwrap();
+            Box::new(move || { assert!(pk.verify(&[7u8; 64], &sig, b"")); })
+        })),
+        ("AES-256-GCM seal 64 KiB (AWS-LC)", Box::new(|| {
+            use aws_lc_rs::aead::{Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM};
+            let k = LessSafeKey::new(UnboundKey::new(&AES_256_GCM, &[1u8; 32]).unwrap());
+            let mut buf = vec![0u8; 65536];
+            Box::new(move || { let _ = k.seal_in_place_separate_tag(Nonce::assume_unique_for_key([0u8; 12]), Aad::empty(), &mut buf).unwrap(); })
+        })),
+        ("SHA-256, 1 MiB (AWS-LC)", Box::new(|| {
+            let mb = vec![3u8; 1 << 20];
+            Box::new(move || { let _ = aws_lc_rs::digest::digest(&aws_lc_rs::digest::SHA256, &mb); })
+        })),
+        ("TLS 1.3 full handshake, X25519MLKEM768 (hybrid PQ)", Box::new(|| {
+            let (sc, cc) = tls_konf(rustls::crypto::aws_lc_rs::kx_group::X25519MLKEM768);
+            Box::new(move || { let _ = rukuj(&sc, &cc); })
+        })),
+    ];
+    println!("\nthroughput, 1 thread and {dretve} threads (all logical CPUs), {sek} s each\n");
+    popis.iter().map(|(ime, tv)| {
+        let jedna = propusnost(1, sek, tv.as_ref());
+        let sve = propusnost(dretve, sek, tv.as_ref());
+        println!("{:<52} {:>11.0} /s {:>12.0} /s   x{:.2}", ime, jedna, sve, sve / jedna);
+        Vise { ime, jedna, sve }
+    }).collect()
 }
 
 fn sustav() -> serde_json::Value {
@@ -136,6 +226,7 @@ fn sustav() -> serde_json::Value {
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let brzo = a.iter().any(|x| x == "--quick");
+    let svi = a.iter().any(|x| x == "--all-cores");
     let json = a.iter().position(|x| x == "--json").and_then(|i| a.get(i + 1)).cloned();
     let s = if brzo { 15 } else { 101 };
     let sys = sustav();
@@ -149,14 +240,23 @@ fn main() {
     ml_dsa!(&mut r, s, ml_dsa_65, "ML-DSA-65");
     simetricno(&mut r, s);
     tls(&mut r, s);
+    let dretve = sys["logical_cpus"].as_u64().unwrap_or(1).max(1) as usize;
+    let vise = if svi { sve_jezgre(dretve, if brzo { 0.5 } else { 3.0 }) } else { Vec::new() };
     let trajanje: Duration = start.elapsed();
     println!("\ndone in {:.1} s", trajanje.as_secs_f64());
     if let Some(put) = json {
-        let v = serde_json::json!({
+        let mut v = serde_json::json!({
             "tool": "sineclave-pq-bench", "version": env!("CARGO_PKG_VERSION"), "system": sys,
             "method": "median of batches, single thread, warm-up first",
             "results": r.iter().map(|x| serde_json::json!({"group": x.grupa, "name": x.ime, "us_per_op": (x.us * 100.0).round() / 100.0, "ops_per_s": x.ops.round(), "note": x.napomena})).collect::<Vec<_>>()
         });
+        if svi {
+            v["all_cores"] = serde_json::json!({
+                "method": "total operations per second, the same operation on every thread, keys built per thread before timing",
+                "threads": dretve,
+                "results": vise.iter().map(|x| serde_json::json!({"name": x.ime, "ops_per_s_1_thread": x.jedna.round(), "ops_per_s_all_threads": x.sve.round(), "scaling": (x.sve / x.jedna * 100.0).round() / 100.0})).collect::<Vec<_>>()
+            });
+        }
         std::fs::write(&put, serde_json::to_string_pretty(&v).unwrap()).unwrap();
         println!("saved {put}");
     }

@@ -8,7 +8,64 @@ reproduced on any machine.
 They are **not** Sineclave throughput figures: they contain no Sineclave protocol code. They show what the
 building blocks cost, which is the input to the capacity figures in [`docs/MEASUREMENTS.md`](../docs/MEASUREMENTS.md).
 
-## Result: 2 vCPU virtual machine (the earlier size class of a Sineclave production node; production nodes now run on 4 vCPU / 8 GB)
+## Result: a Sineclave production node (4 vCPU / 8 GB virtual machine)
+
+Intel Xeon Processor (Skylake), 4 logical CPUs, Linux x86-64 · 29 December 2026 · measured on a node of the
+production cluster while it was in service. The FIPS columns are the same program built against the FIPS 140-3
+validated AWS-LC module (AWS-LC 3 Cryptographic Module, NIST CMVP certificate #5314) running in FIPS mode; "—" means
+the row does not use that module.
+
+### All cores
+
+The same operation on one thread and on all four logical CPUs at once, three seconds each; total operations per
+second. Each thread builds its own keys before the clock starts.
+
+| Operation | ops / s, 1 thread | ops / s, 4 threads | Scaling | ops / s, 4 threads, FIPS module | Scaling, FIPS |
+|---|---:|---:|---:|---:|---:|
+| ML-KEM-768 encaps (AWS-LC) | 28,657 | 116,133 | ×4.05 | 80,271 | ×3.74 |
+| ML-KEM-768 decaps (AWS-LC) | 27,321 | 106,813 | ×3.91 | 69,639 | ×4.09 |
+| ML-DSA-65 sign, 64 B (fips204) | 937 | 3,805 | ×4.06 | 3,773 | ×3.78 |
+| ML-DSA-65 verify (fips204) | 3,474 | 13,462 | ×3.87 | 14,040 | ×3.83 |
+| AES-256-GCM seal 64 KiB (AWS-LC) | 42,602 | 151,496 | ×3.56 | 148,936 | ×3.83 |
+| SHA-256, 1 MiB (AWS-LC) | 260 | 1,024 | ×3.93 | 1,013 | ×3.87 |
+| TLS 1.3 full handshake, X25519MLKEM768 (hybrid PQ) | 1,902 | 7,023 | ×3.69 | 5,240 | ×3.64 |
+
+With four cores the node does between about 3.6 and 4.1 times the work of one; values slightly above 4 are
+measurement noise. More cores give proportionally more post-quantum operations per second.
+
+### One core
+
+Median of batches on a single thread, after a warm-up.
+
+| Operation | µs per op | ops / s (one core) | µs, FIPS module | Note |
+|---|---:|---:|---:|---|
+| ML-KEM-768 keygen (fips203, pure Rust) | 104.0 | 9,612 | 101.7 | FIPS 203 |
+| ML-KEM-768 encaps (fips203) | 102.5 | 9,755 | 115.4 |  |
+| ML-KEM-768 decaps (fips203) | 144.7 | 6,911 | 143.6 |  |
+| ML-KEM-768 keygen (AWS-LC) | 33.0 | 30,294 | 140.5 |  |
+| ML-KEM-768 encaps (AWS-LC) | 29.5 | 33,894 | 39.0 |  |
+| ML-KEM-768 decaps (AWS-LC) | 36.8 | 27,160 | 49.8 |  |
+| ML-DSA-44 keygen (fips204) | 245.1 | 4,079 | 238.9 | FIPS 204 |
+| ML-DSA-44 sign, 64 B (fips204) | 784.8 | 1,274 | 766.5 | hedged |
+| ML-DSA-44 verify (fips204) | 171.5 | 5,830 | 166.7 |  |
+| ML-DSA-65 keygen (fips204) | 400.4 | 2,497 | 396.7 | FIPS 204 |
+| ML-DSA-65 sign, 64 B (fips204) | 1,119 | 894 | 1,149 | hedged |
+| ML-DSA-65 verify (fips204) | 276.6 | 3,615 | 262.9 |  |
+| AES-256-GCM seal 1 KiB (AWS-LC) | 0.54 | 1,863,412 | 0.71 | 1908 MB/s |
+| AES-256-GCM seal 64 KiB (AWS-LC) | 21.9 | 45,704 | 22.6 | 2995 MB/s |
+| SHA-256, 1 MiB (AWS-LC) | 4,019 | 249 | 3,678 | 261 MB/s |
+| SHA3-256, 1 MiB (sha3, pure Rust) | 6,114 | 164 | 5,299 | 172 MB/s |
+| full handshake, X25519MLKEM768 (hybrid PQ) | 542.9 | 1,842 | 692.6 | post-quantum; 3072 B on the wire, both sides on one core |
+| full handshake, SECP256R1MLKEM768 (hybrid PQ) | 710.5 | 1,407 | 830.4 | post-quantum; 3138 B on the wire, both sides on one core |
+| full handshake, SECP256R1 (classical) | 505.3 | 1,979 | 465.4 | not post-quantum; 866 B on the wire, both sides on one core |
+| full handshake, X25519 (classical) | 390.8 | 2,559 | — | not post-quantum; 800 B on the wire, both sides on one core |
+
+## Result: a newer-generation processor (2 vCPU virtual machine)
+
+The same program on a newer processor generation, for comparison. Per core it runs about two and a half times
+faster than the production node above, and SHA-256 and AES-GCM faster still, because that processor has
+instructions for them that the older one lacks. The cost of the primitives depends on the processor generation far
+more than on the number of cores.
 
 Intel(R) Xeon(R) Processor @ 2.30GHz, 2 logical CPUs, Linux x86-64 · 25 November 2026 · median of 101 batches, single thread.
 The FIPS column is the same program built against the FIPS 140-3 validated AWS-LC module
@@ -42,10 +99,11 @@ Raw output: [`results/`](results/).
 ## Reading the numbers
 
 - A post-quantum key exchange (ML-KEM-768) costs tens of microseconds; a post-quantum signature (ML-DSA-65)
-  well under a millisecond. On one core of a small server that is thousands to tens of thousands of operations
-  per second — post-quantum cryptography is not the bottleneck of a protected operation.
-- A full hybrid TLS 1.3 handshake (X25519MLKEM768) costs about the same CPU as a classical one; the visible
-  difference is size on the wire (~3 KB instead of ~0.8 KB), because ML-KEM keys and ciphertexts are larger.
+  about a millisecond on the production node and under half a millisecond on the newer processor. On one core
+  that is about a thousand to tens of thousands of operations per second — post-quantum cryptography is not the
+  bottleneck of a protected operation.
+- A full hybrid TLS 1.3 handshake (X25519MLKEM768) costs between about the same CPU as a classical one and one
+  and a half times as much, depending on the machine and the build; the visible difference is size on the wire (~3 KB instead of ~0.8 KB), because ML-KEM keys and ciphertexts are larger.
 - In FIPS mode, key generation runs an additional self-check (pairwise consistency test), so ML-KEM key
   generation is slower there; other operations are close to the default build.
 - Classical X25519 alone is not an approved FIPS key exchange, so the FIPS build does not offer it.
@@ -55,6 +113,8 @@ Raw output: [`results/`](results/).
 ```
 cd tools/pq-bench
 cargo run --release -- --json my-result.json
+# one thread and all cores side by side:
+cargo run --release -- --all-cores --json my-result.json
 # FIPS 140-3 validated module (needs CMake, Go and Clang):
 cargo run --release --features fips -- --json my-result-fips.json
 ```

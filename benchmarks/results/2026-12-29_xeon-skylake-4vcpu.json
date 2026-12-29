@@ -1,0 +1,203 @@
+{
+  "all_cores": {
+    "method": "total operations per second, the same operation on every thread, keys built per thread before timing",
+    "results": [
+      {
+        "name": "ML-KEM-768 encaps (AWS-LC)",
+        "ops_per_s_1_thread": 28657.0,
+        "ops_per_s_all_threads": 116133.0,
+        "scaling": 4.05
+      },
+      {
+        "name": "ML-KEM-768 decaps (AWS-LC)",
+        "ops_per_s_1_thread": 27321.0,
+        "ops_per_s_all_threads": 106813.0,
+        "scaling": 3.91
+      },
+      {
+        "name": "ML-DSA-65 sign, 64 B (fips204)",
+        "ops_per_s_1_thread": 937.0,
+        "ops_per_s_all_threads": 3805.0,
+        "scaling": 4.06
+      },
+      {
+        "name": "ML-DSA-65 verify (fips204)",
+        "ops_per_s_1_thread": 3474.0,
+        "ops_per_s_all_threads": 13462.0,
+        "scaling": 3.87
+      },
+      {
+        "name": "AES-256-GCM seal 64 KiB (AWS-LC)",
+        "ops_per_s_1_thread": 42602.0,
+        "ops_per_s_all_threads": 151496.0,
+        "scaling": 3.56
+      },
+      {
+        "name": "SHA-256, 1 MiB (AWS-LC)",
+        "ops_per_s_1_thread": 260.0,
+        "ops_per_s_all_threads": 1024.0,
+        "scaling": 3.93
+      },
+      {
+        "name": "TLS 1.3 full handshake, X25519MLKEM768 (hybrid PQ)",
+        "ops_per_s_1_thread": 1902.0,
+        "ops_per_s_all_threads": 7023.0,
+        "scaling": 3.69
+      }
+    ],
+    "threads": 4
+  },
+  "method": "median of batches, single thread, warm-up first",
+  "results": [
+    {
+      "group": "ML-KEM",
+      "name": "ML-KEM-768 keygen (fips203, pure Rust)",
+      "note": "FIPS 203",
+      "ops_per_s": 9612.0,
+      "us_per_op": 104.03
+    },
+    {
+      "group": "ML-KEM",
+      "name": "ML-KEM-768 encaps (fips203)",
+      "note": "",
+      "ops_per_s": 9755.0,
+      "us_per_op": 102.52
+    },
+    {
+      "group": "ML-KEM",
+      "name": "ML-KEM-768 decaps (fips203)",
+      "note": "",
+      "ops_per_s": 6911.0,
+      "us_per_op": 144.69
+    },
+    {
+      "group": "ML-KEM",
+      "name": "ML-KEM-768 keygen (AWS-LC)",
+      "note": "",
+      "ops_per_s": 30294.0,
+      "us_per_op": 33.01
+    },
+    {
+      "group": "ML-KEM",
+      "name": "ML-KEM-768 encaps (AWS-LC)",
+      "note": "",
+      "ops_per_s": 33894.0,
+      "us_per_op": 29.5
+    },
+    {
+      "group": "ML-KEM",
+      "name": "ML-KEM-768 decaps (AWS-LC)",
+      "note": "",
+      "ops_per_s": 27160.0,
+      "us_per_op": 36.82
+    },
+    {
+      "group": "ML-DSA",
+      "name": "ML-DSA-44 keygen (fips204)",
+      "note": "FIPS 204",
+      "ops_per_s": 4079.0,
+      "us_per_op": 245.13
+    },
+    {
+      "group": "ML-DSA",
+      "name": "ML-DSA-44 sign, 64 B (fips204)",
+      "note": "hedged",
+      "ops_per_s": 1274.0,
+      "us_per_op": 784.81
+    },
+    {
+      "group": "ML-DSA",
+      "name": "ML-DSA-44 verify (fips204)",
+      "note": "",
+      "ops_per_s": 5830.0,
+      "us_per_op": 171.54
+    },
+    {
+      "group": "ML-DSA",
+      "name": "ML-DSA-65 keygen (fips204)",
+      "note": "FIPS 204",
+      "ops_per_s": 2497.0,
+      "us_per_op": 400.42
+    },
+    {
+      "group": "ML-DSA",
+      "name": "ML-DSA-65 sign, 64 B (fips204)",
+      "note": "hedged",
+      "ops_per_s": 894.0,
+      "us_per_op": 1119.03
+    },
+    {
+      "group": "ML-DSA",
+      "name": "ML-DSA-65 verify (fips204)",
+      "note": "",
+      "ops_per_s": 3615.0,
+      "us_per_op": 276.61
+    },
+    {
+      "group": "AEAD",
+      "name": "AES-256-GCM seal 1 KiB (AWS-LC)",
+      "note": "1908 MB/s",
+      "ops_per_s": 1863412.0,
+      "us_per_op": 0.54
+    },
+    {
+      "group": "AEAD",
+      "name": "AES-256-GCM seal 64 KiB (AWS-LC)",
+      "note": "2995 MB/s",
+      "ops_per_s": 45704.0,
+      "us_per_op": 21.88
+    },
+    {
+      "group": "Hash",
+      "name": "SHA-256, 1 MiB (AWS-LC)",
+      "note": "261 MB/s",
+      "ops_per_s": 249.0,
+      "us_per_op": 4018.51
+    },
+    {
+      "group": "Hash",
+      "name": "SHA3-256, 1 MiB (sha3, pure Rust)",
+      "note": "172 MB/s",
+      "ops_per_s": 164.0,
+      "us_per_op": 6114.07
+    },
+    {
+      "group": "TLS 1.3",
+      "name": "full handshake, X25519MLKEM768 (hybrid PQ)",
+      "note": "post-quantum; 3072 B on the wire, both sides on one core",
+      "ops_per_s": 1842.0,
+      "us_per_op": 542.91
+    },
+    {
+      "group": "TLS 1.3",
+      "name": "full handshake, SECP256R1MLKEM768 (hybrid PQ)",
+      "note": "post-quantum; 3138 B on the wire, both sides on one core",
+      "ops_per_s": 1407.0,
+      "us_per_op": 710.52
+    },
+    {
+      "group": "TLS 1.3",
+      "name": "full handshake, SECP256R1 (classical)",
+      "note": "not post-quantum; 866 B on the wire, both sides on one core",
+      "ops_per_s": 1979.0,
+      "us_per_op": 505.29
+    },
+    {
+      "group": "TLS 1.3",
+      "name": "full handshake, X25519 (classical)",
+      "note": "not post-quantum; 800 B on the wire, both sides on one core",
+      "ops_per_s": 2559.0,
+      "us_per_op": 390.78
+    }
+  ],
+  "system": {
+    "arch": "x86_64",
+    "cpu": "Intel Xeon Processor (Skylake, IBRS, no TSX)",
+    "fips_build": false,
+    "fips_mode": false,
+    "logical_cpus": 4,
+    "os": "linux"
+  },
+  "tool": "sineclave-pq-bench",
+  "version": "1.1.0"
+}
