@@ -48,7 +48,8 @@ Public services, open to everyone. The quickest way is in your browser, with not
 - **Post-quantum time-stamps.** Time-stamp any file with Sineclave Trust Node and verify the result with nothing but
   OpenSSL: [`examples/verify-timestamp/`](examples/verify-timestamp/). Change a single character in a stamped file,
   and the check fails; the original record stays in the log and proves what the file said, and when.
-- **The public log.** Every time-stamp and signature issued by Sineclave Trust Node is written to a public log. Check
+- **The public log.** Every time-stamp and signature issued by Sineclave Trust Node is written to a public log. The log holds
+  a fingerprint of each file, never its content, and a file name only if the signer chooses to publish it. Check
   the log, post-quantum signature included, and look a file up in it: in your browser at
   **[sineclave.com/verify](https://sineclave.com/verify/)**, or with one script in
   [`examples/verify-log/`](examples/verify-log/).
