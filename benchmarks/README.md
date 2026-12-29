@@ -8,6 +8,24 @@ reproduced on any machine.
 They are **not** Sineclave throughput figures: they contain no Sineclave protocol code. They show what the
 building blocks cost, which is the input to the capacity figures in [`docs/MEASUREMENTS.md`](../docs/MEASUREMENTS.md).
 
+## Processors side by side
+
+Operations per second, FIPS build, from the all-cores runs below. The first processor is the slowest for
+post-quantum work and the one our headline figures come from. The figure in brackets is the ratio to it.
+
+| Operation | Older processor (Intel Skylake), 1 core | same, 4 cores | Newer processor (AMD EPYC), 1 core | same, 4 cores | ARM server, 1 core | same, 2 cores |
+|---|---:|---:|---:|---:|---:|---:|
+| ML-KEM-768 encaps (AWS-LC) | 21,484 | 80,271 | 43,807 (×2.0) | 169,909 (×2.1) | 47,031 (×2.2) | 90,482 |
+| ML-KEM-768 decaps (AWS-LC) | 17,033 | 69,639 | 37,749 (×2.2) | 147,447 (×2.1) | 39,246 (×2.3) | 78,723 |
+| ML-DSA-65 sign, 64 B (fips204) | 998 | 3,773 | 2,089 (×2.1) | 8,270 (×2.2) | 1,255 (×1.3) | 2,469 |
+| ML-DSA-65 verify (fips204) | 3,667 | 14,040 | 7,877 (×2.1) | 31,181 (×2.2) | 5,326 (×1.5) | 10,631 |
+| AES-256-GCM seal 64 KiB (AWS-LC) | 38,877 | 148,936 | 257,312 (×6.6) | 979,291 (×6.6) | 34,236 (×0.9) | 68,496 |
+| SHA-256, 1 MiB (AWS-LC) | 262 | 1,013 | 1,527 (×5.8) | 6,032 (×6.0) | 1,774 (×6.8) | 3,475 |
+| TLS 1.3 full handshake, X25519MLKEM768 (hybrid PQ) | 1,438 | 5,240 | 3,388 (×2.4) | 13,494 (×2.6) | 2,432 (×1.7) | 4,758 |
+
+The first two processors are Sineclave production nodes with four cores each. A fourth machine, measured on one
+core only, is in the last result section.
+
 ## Result: a Sineclave production node (4 vCPU / 8 GB virtual machine)
 
 Intel Xeon Processor (Skylake), 4 logical CPUs, Linux x86-64 · 29 December 2026 · measured on a node of the
