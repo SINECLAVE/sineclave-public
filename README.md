@@ -17,8 +17,8 @@ This repository holds what can be read and checked in public. The core of Sinecl
 | 01 | Keyless storage | Post-quantum storage you can rent, for organisations with no post-quantum protection of their own: files are encrypted on your own computers and stored where no server, backup or administrator, ours included, ever holds a usable key — in production |
 | 02 | Mobile vault | The same protection on Android, with the vault opened only on the owner's devices — in production |
 | 03 | End-to-end chat | Messages and files side by side, between contacts verified by the directory — in production |
-| 04 | Sineclave Send | File sharing that stays under the sender's control after it leaves their hands — in production |
-| 05 | Sineclave Trust Node | Keys, signatures and post-quantum time-stamps for the systems you already run, through KMIP and PKCS#11 — in production |
+| 04 | Sineclave Send | File sharing that stays under the sender's control after it leaves their hands, with built-in rules such as a time lock for court files, state and military records or sealed bids — in production |
+| 05 | Sineclave Trust Node | Keys, signatures and post-quantum time-stamps for the systems you already run, through KMIP and PKCS#11; change a single character in a stamped file and the check fails — in production |
 | 06 | Sineclave Pay Node | A post-quantum link between two sites, for systems that cannot be changed; measured on payment traffic — live on our own server, tested against simulated endpoints |
 | 07 | Sineclave Store Node | The same keyless protection on storage servers you run yourself, under your own roof: taken away or copied, their disks hold only ciphertext, and each server can be shut off on its own — in production, public server open |
 | 08 | Sineclave Lock | A server that cannot be read unless you allow it: every start waits for approval, and one command locks it — in production |
@@ -33,7 +33,8 @@ Public services, open to everyone. The quickest way is in your browser, with not
 - **Post-quantum encryption of your files, on a server that keeps no key.** Your file is encrypted on your device and
   stored on a public test server: [`examples/store-node/`](examples/store-node/).
 - **Four things to try on the production cluster**, in your browser, with a short text of your own:
-  - **Post-quantum time lock.** Nobody opens it before the time you set.
+  - **Post-quantum time lock.** Nobody opens it before the time you set. For court files, state and military records,
+    sealed bids, or anything that must stay closed until a set date.
   - **Post-quantum send with revoke.** A link that expires, counts its openings, and that you can take back.
   - **Post-quantum provable erasure.** The key is destroyed and you get a receipt signed with ML-DSA-65, which your
     browser checks in front of you.
@@ -45,7 +46,8 @@ Public services, open to everyone. The quickest way is in your browser, with not
   it over ordinary HTTPS; in the Sineclave applications the text is sealed on your device. Text only, with limits on
   size, lifetime and number, set by us for the public demonstration.
 - **Post-quantum time-stamps.** Time-stamp any file with Sineclave Trust Node and verify the result with nothing but
-  OpenSSL: [`examples/verify-timestamp/`](examples/verify-timestamp/).
+  OpenSSL: [`examples/verify-timestamp/`](examples/verify-timestamp/). Change a single character in a stamped file,
+  and the check fails; the original record stays in the log and proves what the file said, and when.
 - **The public log.** Every time-stamp and signature issued by Sineclave Trust Node is written to a public log. Check
   the log, post-quantum signature included, and look a file up in it: in your browser at
   **[sineclave.com/verify](https://sineclave.com/verify/)**, or with one script in
@@ -158,7 +160,7 @@ against simulated counterparts: Sineclave Pay Node and Sineclave Satcom.
 | End-to-end chat | in production — messages and files, between contacts verified by the directory |
 | Sineclave Send | in production — relay, Google Drive and Dropbox channels; view-only mode |
 | Sineclave Trust Node | in production — KMIP and PKCS#11, post-quantum time-stamps, code signing approved on a phone, public transparency log that anyone can check at [sineclave.com/verify](https://sineclave.com/verify/) or with [`examples/verify-log/`](examples/verify-log/) |
-| Sineclave Pay Node | live on our own server, tested against simulated bank and processor endpoints — measured there: more than 50,000 payment messages per second on one 4 vCPU server; endpoints limited to TLS 1.2 and RSA certificates unchanged; redundant pair tested (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); not yet tested with a real bank or processor; details under NDA |
+| Sineclave Pay Node | live on our own server, tested against simulated bank and processor endpoints; the cryptography runs on the FIPS 140-3 validated module — measured there: more than 50,000 payment messages per second on one 4 vCPU server; endpoints limited to TLS 1.2 and RSA certificates unchanged; redundant pair tested (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); not yet tested with a real bank or processor; details under NDA |
 | Sineclave Store Node | in production — public server live: try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/); the public server is limited on purpose |
 | Public demonstrations on the production cluster | in production — time lock, send with revoke, provable erasure and remote lock, in your browser at [sineclave.com/try](https://sineclave.com/try/); text only, limited on purpose |
 | Sineclave Lock | in production — running on our own servers (Ubuntu) since December 2026, for data disks and for the system disk, including a server that already held data, converted in place without reinstalling it; tested by us on Windows Server 2022 (one server, system disk and data disks) |
