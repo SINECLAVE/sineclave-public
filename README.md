@@ -4,7 +4,7 @@ Sineclave is a post-quantum data platform **without a stored key**: no server, b
 or vendor holds a usable decryption key. It is developed by MARANT, d.o.o., Zagreb, and offered for
 strategic acquisition or exclusive licensing — see [sineclave.com](https://sineclave.com).
 
-▶ **[Watch Sineclave in under five minutes](https://sineclave.com/video/)**
+▶ **[Watch Sineclave videos](https://sineclave.com/video/)**
 
 This repository holds what can be read and checked in public. The core of Sineclave is not open source;
 **the full source code is available to qualified buyers and their reviewers under a mutual NDA**
