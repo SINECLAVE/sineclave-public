@@ -120,6 +120,10 @@ More open-source verification tools will be added here as they are released.
 - **Larger servers.** Each node spreads its cryptographic work across all CPU cores, so the capacity of a cluster
   grows with core count. Measured on a test cluster: CPU time on the part of each request that must run in order
   fell by about 60 %, with 0 errors.
+- **One core against four.** On a production node (4 vCPU, FIPS mode) four cores did 3.6 to 4.1 times the
+  post-quantum work of one: 80,271 instead of 21,484 ML-KEM-768 key encapsulations per second, 3,773 instead of 998
+  ML-DSA-65 signatures, 5,240 instead of 1,438 hybrid post-quantum TLS 1.3 handshakes. These are the standard
+  primitives, measured with the open tool in [`benchmarks/`](benchmarks/); anyone can repeat it.
 - **Many protected objects.** A cluster node was tested with 100,000 to one million protected objects. Storing
   took 85 ms at 100,000, 0.15 s at 250,000 and 0.7 s at one million; reading back took 4 ms, 23 ms and 35 ms.
   At one million, memory stayed steady at about 1.2 GB and nothing was refused (our own test,
@@ -158,7 +162,7 @@ against simulated counterparts: Sineclave Pay Node and Sineclave Satcom.
 | Sineclave Satcom | live on our own ARM server, tested over simulated links — unattended start in 3.4 to 4.5 s on an ARM server, a signed audit trail of 1,040,002 records verified end to end, and a node out of reach for more than an hour and a half resuming by itself; measured by us on small ARM computers over simulated links; it has not flown |
 | Independent cryptographic audit | next step; the auditor's summary will be published here |
 | Capacity | more than 300,000 users per cluster on 4 vCPU / 8 GB servers — a model from measured costs; a production load test is the next step |
-| Scaling with cores | each server spreads its cryptographic work across all CPU cores, so per-cluster capacity grows with core count |
+| Scaling with cores | each server spreads its cryptographic work across all CPU cores, so per-cluster capacity grows with core count; on a production node four cores did 3.6 to 4.1 times the post-quantum work of one ([benchmarks](benchmarks/)) |
 | FIPS 140-3 | server cryptography, including Sineclave Trust Node, runs on a FIPS 140-3 validated module (AWS-LC, CMVP #5314) in FIPS mode, and the server programs are built against that module only; validation of Sineclave itself as a module: not started |
 
 Contact: info@marant.hr · [sineclave.com/trust](https://sineclave.com/trust/)
