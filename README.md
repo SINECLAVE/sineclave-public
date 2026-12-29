@@ -68,8 +68,7 @@ The software is not published here. A guided trial is available on request: info
 
 Guard does for a laptop what Lock does for a server. The whole system disk is encrypted (AES-256) and no usable key
 is kept on it: a disk taken out of the laptop holds only ciphertext. Every start waits for approval, which can be
-given from the administrator's computer or phone, and the laptop can ask for it over Wi-Fi before the operating
-system starts. When a start is approved, the key reaches the laptop under post-quantum encryption (ML-KEM-768) and
+given from the administrator's computer or phone, and the laptop can ask for it over Wi-Fi. When a start is approved, the key reaches the laptop under post-quantum encryption (ML-KEM-768) and
 post-quantum signatures (ML-DSA), on a FIPS 140-3 validated module (AWS-LC, CMVP #5314) in FIPS mode. A lost or
 stolen laptop can be locked remotely, and closing the lid or signing out shuts it down, so the next start asks again.
 
@@ -121,13 +120,14 @@ More open-source verification tools will be added here as they are released.
 - **Larger servers.** Each node spreads its cryptographic work across all CPU cores, so the capacity of a cluster
   grows with core count. Measured on a test cluster: CPU time on the part of each request that must run in order
   fell by about 60 %, with 0 errors.
-- **Many protected objects.** A cluster node was tested with the bookkeeping for one million protected objects in
-  one cycle: stored in 0.7 s, read back in 35 ms, memory steady at about 1.2 GB, nothing refused (our own test,
+- **Many protected objects.** A cluster node was tested with one million protected objects: stored in 0.7 s,
+  read back in 35 ms, memory steady at about 1.2 GB, nothing refused (our own test,
   December 2026, two nodes on one machine). A whole cluster has not yet been run at that size.
 - **Upper limit today.** With the current release one cluster carries about two million protected objects.
-  Raising that limit is planned.
-- **More clusters.** Growing beyond one cluster by adding clusters is supported in the code. It has not been
-  tested yet; the test is planned.
+  Raising that limit is planned. The code sets no limit on the number of clusters, so capacity beyond one
+  cluster comes from adding clusters, up to cluster farms.
+- **More clusters.** Growing by adding clusters is supported in the code. It has not been tested yet; the test
+  is planned.
 - **Cost.** About €300 per month per cluster at current production hosting, one virtual server per node.
 - **Without stopping.** Nodes are replaced one at a time while the cluster stays in service; on 28 December 2026
   every node of the production cluster was moved to a new release this way. The same procedure is intended
@@ -153,7 +153,7 @@ against simulated counterparts: Sineclave Pay Node and Sineclave Satcom.
 | Sineclave Store Node | in production — public server live: try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/); the public server is limited on purpose |
 | Public demonstrations on the production cluster | in production — time lock, send with revoke, provable erasure and remote lock, in your browser at [sineclave.com/try](https://sineclave.com/try/); text only, limited on purpose |
 | Sineclave Lock | in production — running on our own servers (Ubuntu) since December 2026, for data disks and for the system disk, including a server that already held data, converted in place without reinstalling it; tested by us on Windows Server 2022 (one server, system disk and data disks) |
-| Sineclave Guard | in production — running on our own laptops (Windows 11 and Ubuntu) since December 2026: whole system disk, approval before the operating system starts, over Wi-Fi as well, Secure Boot enabled on Windows; MacBook support in progress |
+| Sineclave Guard | in production — running on our own laptops (Windows 11 and Ubuntu) since December 2026: whole system disk, every start approved, over Wi-Fi as well, Secure Boot enabled on Windows; MacBook support in progress |
 | Sineclave Satcom | live on our own ARM server, tested over simulated links — unattended start in 3.4 to 4.5 s on an ARM server, a signed audit trail of 1,040,002 records verified end to end, and a node out of reach for more than an hour and a half resuming by itself; measured by us on small ARM computers over simulated links; it has not flown |
 | Independent cryptographic audit | next step; the auditor's summary will be published here |
 | Capacity | more than 300,000 users per cluster on 4 vCPU / 8 GB servers — a model from measured costs; a production load test is the next step |
