@@ -60,6 +60,50 @@ Median of batches on a single thread, after a warm-up.
 | full handshake, SECP256R1 (classical) | 505.3 | 1,979 | 465.4 | not post-quantum; 866 B on the wire, both sides on one core |
 | full handshake, X25519 (classical) | 390.8 | 2,559 | — | not post-quantum; 800 B on the wire, both sides on one core |
 
+## Result: ARM server (2 vCPU, aarch64)
+
+The server that runs Sineclave Satcom · 2 logical CPUs, Linux aarch64 · 29 December 2026 · built from source on the
+machine. FIPS columns as above.
+
+### All cores
+
+| Operation | ops / s, 1 thread | ops / s, 2 threads | Scaling | ops / s, 2 threads, FIPS module | Scaling, FIPS |
+|---|---:|---:|---:|---:|---:|
+| ML-KEM-768 encaps (AWS-LC) | 48,037 | 95,004 | ×1.98 | 90,482 | ×1.92 |
+| ML-KEM-768 decaps (AWS-LC) | 40,302 | 80,378 | ×1.99 | 78,723 | ×2.01 |
+| ML-DSA-65 sign, 64 B (fips204) | 1,247 | 2,488 | ×2.00 | 2,469 | ×1.97 |
+| ML-DSA-65 verify (fips204) | 5,328 | 10,677 | ×2.00 | 10,631 | ×2.00 |
+| AES-256-GCM seal 64 KiB (AWS-LC) | 34,351 | 68,188 | ×1.99 | 68,496 | ×2.00 |
+| SHA-256, 1 MiB (AWS-LC) | 1,777 | 3,511 | ×1.98 | 3,475 | ×1.96 |
+| TLS 1.3 full handshake, X25519MLKEM768 (hybrid PQ) | 2,895 | 5,728 | ×1.98 | 4,758 | ×1.96 |
+
+With two cores the server does 1.9 to 2.0 times the work of one, on ARM as on x86-64.
+
+### One core
+
+| Operation | µs per op | ops / s (one core) | µs, FIPS module | Note |
+|---|---:|---:|---:|---|
+| ML-KEM-768 keygen (fips203, pure Rust) | 71.8 | 13,934 | 70.8 | FIPS 203 |
+| ML-KEM-768 encaps (fips203) | 74.9 | 13,346 | 73.2 |  |
+| ML-KEM-768 decaps (fips203) | 95.2 | 10,505 | 92.8 |  |
+| ML-KEM-768 keygen (AWS-LC) | 18.1 | 55,151 | 64.2 |  |
+| ML-KEM-768 encaps (AWS-LC) | 20.7 | 48,290 | 20.9 |  |
+| ML-KEM-768 decaps (AWS-LC) | 24.6 | 40,650 | 25.0 |  |
+| ML-DSA-44 keygen (fips204) | 174.3 | 5,737 | 175.1 | FIPS 204 |
+| ML-DSA-44 sign, 64 B (fips204) | 472.5 | 2,116 | 459.0 | hedged |
+| ML-DSA-44 verify (fips204) | 113.8 | 8,791 | 114.0 |  |
+| ML-DSA-65 keygen (fips204) | 289.6 | 3,453 | 293.0 | FIPS 204 |
+| ML-DSA-65 sign, 64 B (fips204) | 766.5 | 1,305 | 791.0 | hedged |
+| ML-DSA-65 verify (fips204) | 186.2 | 5,371 | 187.1 |  |
+| AES-256-GCM seal 1 KiB (AWS-LC) | 0.55 | 1,831,502 | 0.55 | 1875 MB/s |
+| AES-256-GCM seal 64 KiB (AWS-LC) | 28.9 | 34,595 | 29.2 | 2267 MB/s |
+| SHA-256, 1 MiB (AWS-LC) | 559.5 | 1,787 | 563.3 | 1874 MB/s |
+| SHA3-256, 1 MiB (sha3, pure Rust) | 3,180 | 314 | 3,192 | 330 MB/s |
+| full handshake, X25519MLKEM768 (hybrid PQ) | 339.4 | 2,947 | 404.4 | post-quantum; 3072 B on the wire, both sides on one core |
+| full handshake, SECP256R1MLKEM768 (hybrid PQ) | 461.9 | 2,165 | 569.6 | post-quantum; 3138 B on the wire, both sides on one core |
+| full handshake, SECP256R1 (classical) | 366.5 | 2,728 | 422.7 | not post-quantum; 866 B on the wire, both sides on one core |
+| full handshake, X25519 (classical) | 250.0 | 4,000 | — | not post-quantum; 800 B on the wire, both sides on one core |
+
 ## Result: a newer-generation processor (2 vCPU virtual machine)
 
 The same program on a newer processor generation, for comparison. Per core it runs about two and a half times
