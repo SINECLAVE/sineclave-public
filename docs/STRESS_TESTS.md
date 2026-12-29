@@ -42,6 +42,36 @@ in one of these ways:
 | Differential fuzzing of the record format between two independent implementations | 42,000 cases + 36,000 cases + 4,000 mutated records: 0 differences |
 | Regression suite, both implementations of the key-service node | 63 / 63 and 53 / 53 passing |
 
+## Added in December 2026
+
+Run on the release that went to production on 28 December 2026.
+
+### Replacing the software of a running cluster
+
+| Test | Result |
+|---|---|
+| **Production cluster:** every board node and every key-service node replaced with the new release, one node at a time, while the cluster stayed in service (28 December 2026) | the cluster stayed in its normal state throughout; no node was excluded; every node rejoined by itself |
+| The same sequence rehearsed beforehand on a test cluster, with a protected read checked after every step | every read correct |
+
+### Losing key-service nodes
+
+A test cluster with the same settings as production. A node is stopped without warning at a random moment.
+
+| Test | Result |
+|---|---|
+| One node stopped (ten runs) | the cluster excluded it after about one minute |
+| Spare node taking its place (four runs) | in service about one minute after the stop, about one second after the exclusion; protected reads kept working |
+| Nodes stopped one after another | protected reads kept working down to the smallest number of nodes the configuration allows |
+| More nodes stopped at the same moment than the configuration tolerates | the cluster stopped releasing data, as designed; nothing was lost |
+
+### Regression suites on this release
+
+| Check | Result |
+|---|---|
+| Hand-over and replacement of key-service nodes | 29 / 29 passing |
+| Chained operations across restarts | 13 / 13 passing |
+| Start, approval and locking of machines under Sineclave Lock and Sineclave Guard | 7 / 7 passing |
+
 ## What stress testing found and changed
 
 Stress testing is only useful if it finds things. One example from this release: a single, valid but very
@@ -53,7 +83,8 @@ then repeated on the fixed release.
 
 - **Capacity.** More than 300,000 users per cluster is still a **model** built from measured costs, not a load-test
   result; a production load test is the next step (see [MEASUREMENTS.md](MEASUREMENTS.md)).
-- **Sineclave Pay Node** is in an internal pilot against a simulated bank endpoint; its throughput figure is in [MEASUREMENTS.md](MEASUREMENTS.md) and is not a fault-injection result.
+- **Sineclave Pay Node** runs on our own server and has been tested against simulated bank and processor endpoints, not with a real bank or processor; its throughput figure is in [MEASUREMENTS.md](MEASUREMENTS.md) and is not a fault-injection result.
+- **Network delay and scale in the December tests.** The node-loss tests ran on one machine with a small number of protected objects; on production, with real network delay, we expect a few seconds more.
 - The test harness and full reports are available to qualified buyers under NDA.
 
 For the cost of the underlying post-quantum primitives, see [`benchmarks/`](../benchmarks/), which anyone

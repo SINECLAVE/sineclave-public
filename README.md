@@ -10,7 +10,7 @@ This repository holds what can be read and checked in public. The core of Sinecl
 **the full source code is available to qualified buyers and their reviewers under a mutual NDA**
 (read-only access, protocol specification, test reports and a live session on the production cluster).
 
-## One platform, nine pillars
+## One platform, ten pillars
 
 | | Pillar | What it does |
 |---|---|---|
@@ -18,11 +18,12 @@ This repository holds what can be read and checked in public. The core of Sinecl
 | 02 | Mobile vault | The same protection on Android, with the vault opened only on the owner's devices |
 | 03 | End-to-end chat | Messages and files side by side, between contacts verified by the directory |
 | 04 | Sineclave Send | File sharing that stays under the sender's control after it leaves their hands |
-| 05 | **Sineclave Trust Node** | Keys, signatures and post-quantum time-stamps for the systems you already run, through KMIP and PKCS#11 |
-| 06 | **Sineclave Pay Node** | A post-quantum link between two sites, for systems that cannot be changed; measured on payment traffic — in internal pilot |
-| 07 | **Sineclave Store Node** | Storage servers that keep no key: taken away or copied, their disks hold only ciphertext — public test server open |
-| 08 | **Sineclave Lock** | A server that cannot be read unless you allow it: every start waits for approval, and one command locks it — prototype |
-| 09 | **Sineclave Satcom** | A post-quantum link for satellites in low orbit: it starts with nobody on board and carries on through the silence between passes — prototype |
+| 05 | Sineclave Trust Node | Keys, signatures and post-quantum time-stamps for the systems you already run, through KMIP and PKCS#11 |
+| 06 | Sineclave Pay Node | A post-quantum link between two sites, for systems that cannot be changed; measured on payment traffic — live on our own server, tested against simulated endpoints |
+| 07 | Sineclave Store Node | Storage servers that keep no key: taken away or copied, their disks hold only ciphertext — in production, public server open |
+| 08 | Sineclave Lock | A server that cannot be read unless you allow it: every start waits for approval, and one command locks it — in production |
+| 09 | Sineclave Satcom | A post-quantum link for satellites in low orbit: it starts with nobody on board and carries on through the silence between passes — live on our own ARM server, tested over simulated links; has not flown |
+| 10 | Sineclave Guard | A Windows or Linux laptop that cannot be started or read unless you allow it: the whole system disk stays locked until the start is approved, over Wi-Fi as well — in production; MacBook support in progress |
 
 ## Try it
 
@@ -50,7 +51,7 @@ Public services, open to everyone. The quickest way is in your browser, with not
   **[sineclave.com/verify](https://sineclave.com/verify/)**, or with one script in
   [`examples/verify-log/`](examples/verify-log/).
 
-## Sineclave Lock (prototype)
+## Sineclave Lock (in production)
 
 Lock keeps a server's disk encrypted (AES-256) with a key that is not stored on the server. When a start is approved,
 the key reaches the server under post-quantum encryption (ML-KEM-768) and post-quantum signatures (ML-DSA). The server waits for its
@@ -58,9 +59,28 @@ administrator's approval at every start; withdrawing the approval locks it withi
 approval brings the same data back. Lock protects data on a server that is off or locked, and lets you lock a running
 one; it does not protect against someone who already controls a running, unlocked server.
 
+Lock runs on our own servers (Ubuntu) and has been tested by us on Windows Server 2022, for the system disk and for
+data disks. The key delivery and the signatures run on a FIPS 140-3 validated module (AWS-LC, CMVP #5314) in FIPS mode.
+It is not yet installed for a customer and has not been independently reviewed.
+
 The software is not published here. A guided trial is available on request: info@marant.hr
 
-## Sineclave Satcom (prototype)
+## Sineclave Guard (in production)
+
+Guard does for a laptop what Lock does for a server. The whole system disk is encrypted (AES-256) and no usable key
+is kept on it: a disk taken out of the laptop holds only ciphertext. Every start waits for approval, which can be
+given from the administrator's computer or phone, and the laptop can ask for it over Wi-Fi before the operating
+system starts. When a start is approved, the key reaches the laptop under post-quantum encryption (ML-KEM-768) and
+post-quantum signatures (ML-DSA), on a FIPS 140-3 validated module (AWS-LC, CMVP #5314) in FIPS mode. A lost or
+stolen laptop can be locked remotely, and closing the lid or signing out shuts it down, so the next start asks again.
+
+Guard protects a laptop that is off or locked; it does not protect against someone who already controls a running,
+unlocked one. It runs on our own laptops (Windows 11 with Secure Boot enabled, and Ubuntu; December 2026). MacBook
+support is in progress. It is not yet installed for a customer and has not been independently reviewed.
+
+The software is not published here. A guided trial is available on request: info@marant.hr
+
+## Sineclave Satcom (tested over simulated links)
 
 A satellite in low orbit is in reach of a ground station for only minutes at a time, and what it sends can be
 recorded today and read on the day a quantum computer arrives. Satcom protects that link with post-quantum key
@@ -95,20 +115,44 @@ The software is not published here. The measurement report is available on reque
 
 More open-source verification tools will be added here as they are released.
 
+## Scalability
+
+- **Per cluster.** More than 300,000 users per cluster on 4 vCPU / 8 GB servers. This is a model built from costs
+  measured on the real system, not yet a load-test result; a production load test is the next step.
+- **Larger servers.** Each node spreads its cryptographic work across all CPU cores, so the capacity of a cluster
+  grows with core count. Measured on a test cluster: CPU time on the part of each request that must run in order
+  fell by about 60 %, with 0 errors.
+- **Many protected objects.** A cluster node was tested with the bookkeeping for one million protected objects in
+  one cycle: stored in 0.7 s, read back in 35 ms, memory steady at about 1.2 GB, nothing refused (our own test,
+  December 2026, two nodes on one machine). A whole cluster has not yet been run at that size.
+- **Upper limit today.** With the current release one cluster carries about two million protected objects.
+  Raising that limit is planned.
+- **More clusters.** Growing beyond one cluster by adding clusters is supported in the code. It has not been
+  tested yet; the test is planned.
+- **Cost.** About €300 per month per cluster at current production hosting, one virtual server per node.
+- **Without stopping.** Nodes are replaced one at a time while the cluster stays in service; on 28 December 2026
+  every node of the production cluster was moved to a new release this way. The same procedure is intended
+  for future cluster farms.
+
+Figures and how they were obtained: [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md).
+
 ## Status
+
+As of 29 December 2026.
 
 | Area | Status |
 |---|---|
 | Production cluster | live — Rust core on all nodes, post-quantum signatures enabled |
 | Sineclave Trust Node | live — KMIP and PKCS#11, post-quantum time-stamps, code signing approved on a phone, public transparency log that anyone can check at [sineclave.com/verify](https://sineclave.com/verify/) or with [`examples/verify-log/`](examples/verify-log/) |
-| Sineclave Pay Node | internal pilot against simulated bank and processor endpoints — measured there: more than 50,000 payment messages per second on one 4 vCPU server; endpoints limited to TLS 1.2 and RSA certificates unchanged; redundant pair tested (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); not yet tested with a real bank or processor; details under NDA |
-| Sineclave Store Node | public test server live — try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/) |
+| Sineclave Pay Node | live on our own server, tested against simulated bank and processor endpoints — measured there: more than 50,000 payment messages per second on one 4 vCPU server; endpoints limited to TLS 1.2 and RSA certificates unchanged; redundant pair tested (see [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)); not yet tested with a real bank or processor; details under NDA |
+| Sineclave Store Node | in production — public server live: try it in your browser at [sineclave.com/try](https://sineclave.com/try/) or with the script in [`examples/store-node/`](examples/store-node/); the public server is limited on purpose |
 | Public demonstrations on the production cluster | live — time lock, send with revoke, provable erasure and remote lock, in your browser at [sineclave.com/try](https://sineclave.com/try/); text only, limited on purpose |
-| Sineclave Lock | prototype — tested by us on one cloud server (Ubuntu 24.04, December 2026) for a data disk and for the system disk, including a server that already held data, converted in place without reinstalling it; not yet tested on Windows; no independent review |
-| Sineclave Satcom | prototype — unattended start in 3.4 to 4.5 s on an ARM server, a signed audit trail of 1,040,002 records verified end to end, and a node out of reach for more than an hour and a half resuming by itself; measured by us on small ARM computers over simulated links; it has not flown, and there is no independent review |
+| Sineclave Lock | in production — running on our own servers (Ubuntu) since December 2026, for data disks and for the system disk, including a server that already held data, converted in place without reinstalling it; tested by us on Windows Server 2022 (one server, system disk and data disks); not yet installed for a customer; no independent review |
+| Sineclave Guard | in production — running on our own laptops (Windows 11 and Ubuntu) since December 2026: whole system disk, approval before the operating system starts, over Wi-Fi as well, Secure Boot enabled on Windows; MacBook support in progress; not yet installed for a customer; no independent review |
+| Sineclave Satcom | live on our own ARM server, tested over simulated links — unattended start in 3.4 to 4.5 s on an ARM server, a signed audit trail of 1,040,002 records verified end to end, and a node out of reach for more than an hour and a half resuming by itself; measured by us on small ARM computers over simulated links; it has not flown, and there is no independent review |
 | Independent cryptographic audit | next step; the auditor's summary will be published here |
 | Capacity | more than 300,000 users per cluster on 4 vCPU / 8 GB servers — a model from measured costs; a production load test is the next step |
 | Scaling with cores | each server spreads its cryptographic work across all CPU cores, so per-cluster capacity grows with core count |
-| FIPS 140-3 | server cryptography, including Sineclave Trust Node, runs on a FIPS 140-3 validated module (AWS-LC, CMVP #5314) in FIPS mode; validation of Sineclave itself as a module: not started |
+| FIPS 140-3 | server cryptography, including Sineclave Trust Node, runs on a FIPS 140-3 validated module (AWS-LC, CMVP #5314) in FIPS mode, and the server programs are built against that module only; validation of Sineclave itself as a module: not started |
 
 Contact: info@marant.hr · [sineclave.com/trust](https://sineclave.com/trust/)
