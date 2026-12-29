@@ -4,7 +4,7 @@ Sineclave is a post-quantum data platform **without a stored key**: no server, b
 or vendor holds a usable decryption key. It is developed by MARANT, d.o.o., Zagreb, and offered for
 strategic acquisition or exclusive licensing — see [sineclave.com](https://sineclave.com).
 
-▶ **[Watch Sineclave in under five minutes](https://sineclave.com/video/)**
+▶ **[Watch Sineclave videos](https://sineclave.com/video/)**
 
 This repository holds what can be read and checked in public. The core of Sineclave is not open source;
 **the full source code is available to qualified buyers and their reviewers under a mutual NDA**
@@ -14,13 +14,13 @@ This repository holds what can be read and checked in public. The core of Sinecl
 
 | | Pillar | What it does |
 |---|---|---|
-| 01 | Keyless storage | Data is encrypted so that no single server, vault or administrator ever holds a usable key — in production |
+| 01 | Keyless storage | Post-quantum storage you can rent, for organisations with no post-quantum protection of their own: files are encrypted on your own computers and stored where no server, backup or administrator, ours included, ever holds a usable key — in production |
 | 02 | Mobile vault | The same protection on Android, with the vault opened only on the owner's devices — in production |
 | 03 | End-to-end chat | Messages and files side by side, between contacts verified by the directory — in production |
 | 04 | Sineclave Send | File sharing that stays under the sender's control after it leaves their hands — in production |
 | 05 | Sineclave Trust Node | Keys, signatures and post-quantum time-stamps for the systems you already run, through KMIP and PKCS#11 — in production |
 | 06 | Sineclave Pay Node | A post-quantum link between two sites, for systems that cannot be changed; measured on payment traffic — live on our own server, tested against simulated endpoints |
-| 07 | Sineclave Store Node | Storage servers that keep no key: taken away or copied, their disks hold only ciphertext — in production, public server open |
+| 07 | Sineclave Store Node | The same keyless protection on storage servers you run yourself, under your own roof: taken away or copied, their disks hold only ciphertext, and each server can be shut off on its own — in production, public server open |
 | 08 | Sineclave Lock | A server that cannot be read unless you allow it: every start waits for approval, and one command locks it — in production |
 | 09 | Sineclave Satcom | A post-quantum link for satellites in low orbit: it starts with nobody on board and carries on through the silence between passes — live on our own ARM server, tested over simulated links; has not flown |
 | 10 | Sineclave Guard | A Windows or Linux laptop that cannot be started or read unless you allow it: the whole system disk stays locked until the start is approved, over Wi-Fi as well — in production; MacBook support in progress |
