@@ -1,0 +1,34 @@
+sineclave-pq-bench 1.1.0 · AMD EPYC-Genoa Processor · 4 logical CPUs · FIPS build: true
+median time per operation, single thread
+
+ML-KEM     ML-KEM-768 keygen (fips203, pure Rust)             48.20 µs       20747 /s  FIPS 203
+ML-KEM     ML-KEM-768 encaps (fips203)                        45.72 µs       21873 /s  
+ML-KEM     ML-KEM-768 decaps (fips203)                        58.22 µs       17177 /s  
+ML-KEM     ML-KEM-768 keygen (AWS-LC)                         67.45 µs       14825 /s  
+ML-KEM     ML-KEM-768 encaps (AWS-LC)                         23.15 µs       43193 /s  
+ML-KEM     ML-KEM-768 decaps (AWS-LC)                         26.57 µs       37637 /s  
+ML-DSA     ML-DSA-44 keygen (fips204)                        133.72 µs        7479 /s  FIPS 204
+ML-DSA     ML-DSA-44 sign, 64 B (fips204)                    515.61 µs        1939 /s  hedged
+ML-DSA     ML-DSA-44 verify (fips204)                         91.39 µs       10942 /s  
+ML-DSA     ML-DSA-65 keygen (fips204)                        229.29 µs        4361 /s  FIPS 204
+ML-DSA     ML-DSA-65 sign, 64 B (fips204)                    708.80 µs        1411 /s  hedged
+ML-DSA     ML-DSA-65 verify (fips204)                        142.83 µs        7001 /s  
+AEAD       AES-256-GCM seal 1 KiB (AWS-LC)                     0.21 µs     4777831 /s  4892 MB/s
+AEAD       AES-256-GCM seal 64 KiB (AWS-LC)                    3.62 µs      276434 /s  18116 MB/s
+Hash       SHA-256, 1 MiB (AWS-LC)                           649.43 µs        1540 /s  1615 MB/s
+Hash       SHA3-256, 1 MiB (sha3, pure Rust)                2474.90 µs         404 /s  424 MB/s
+TLS 1.3    full handshake, X25519MLKEM768 (hybrid PQ)        283.15 µs        3532 /s  post-quantum; 3070 B on the wire, both sides on one core
+TLS 1.3    full handshake, SECP256R1MLKEM768 (hybrid PQ)      336.65 µs        2970 /s  post-quantum; 3136 B on the wire, both sides on one core
+TLS 1.3    full handshake, SECP256R1 (classical)             208.69 µs        4792 /s  not post-quantum; 864 B on the wire, both sides on one core
+
+throughput, 1 thread and 4 threads (all logical CPUs), 3 s each
+
+ML-KEM-768 encaps (AWS-LC)                                 43807 /s       169909 /s   x3.88
+ML-KEM-768 decaps (AWS-LC)                                 37749 /s       147447 /s   x3.91
+ML-DSA-65 sign, 64 B (fips204)                              2089 /s         8270 /s   x3.96
+ML-DSA-65 verify (fips204)                                  7877 /s        31181 /s   x3.96
+AES-256-GCM seal 64 KiB (AWS-LC)                          257312 /s       979291 /s   x3.81
+SHA-256, 1 MiB (AWS-LC)                                     1527 /s         6032 /s   x3.95
+TLS 1.3 full handshake, X25519MLKEM768 (hybrid PQ)          3388 /s        13494 /s   x3.98
+
+done in 46.2 s

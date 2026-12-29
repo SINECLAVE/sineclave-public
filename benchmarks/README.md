@@ -15,6 +15,11 @@ production cluster while it was in service. The FIPS columns are the same progra
 validated AWS-LC module (AWS-LC 3 Cryptographic Module, NIST CMVP certificate #5314) running in FIPS mode; "—" means
 the row does not use that module.
 
+For post-quantum work this is the slowest processor we measured, and the headline figures are taken from it on
+purpose. A second production node with the same four cores and a newer processor did 2.1 to 2.6 times the
+post-quantum work (ML-KEM, ML-DSA, the hybrid TLS handshake): 110 to 160 percent more operations per second. Its
+result is the next section. Per core, the ARM server ran the same operations about 1.4 to 2.2 times faster.
+
 ### All cores
 
 The same operation on one thread and on all four logical CPUs at once, three seconds each; total operations per
@@ -59,6 +64,53 @@ Median of batches on a single thread, after a warm-up.
 | full handshake, SECP256R1MLKEM768 (hybrid PQ) | 710.5 | 1,407 | 830.4 | post-quantum; 3138 B on the wire, both sides on one core |
 | full handshake, SECP256R1 (classical) | 505.3 | 1,979 | 465.4 | not post-quantum; 866 B on the wire, both sides on one core |
 | full handshake, X25519 (classical) | 390.8 | 2,559 | — | not post-quantum; 800 B on the wire, both sides on one core |
+
+## Result: a production node with a newer processor (4 vCPU virtual machine)
+
+A second Sineclave production node, same four cores, newer processor generation · AMD EPYC-Genoa Processor,
+4 logical CPUs, Linux x86-64 · 29 December 2026 · the FIPS build only (FIPS 140-3 validated AWS-LC module, in FIPS
+mode), which is the build the servers run.
+
+### All cores
+
+| Operation | ops / s, 1 thread | ops / s, 4 threads | Scaling |
+|---|---:|---:|---:|
+| ML-KEM-768 encaps (AWS-LC) | 43,807 | 169,909 | ×3.88 |
+| ML-KEM-768 decaps (AWS-LC) | 37,749 | 147,447 | ×3.91 |
+| ML-DSA-65 sign, 64 B (fips204) | 2,089 | 8,270 | ×3.96 |
+| ML-DSA-65 verify (fips204) | 7,877 | 31,181 | ×3.96 |
+| AES-256-GCM seal 64 KiB (AWS-LC) | 257,312 | 979,291 | ×3.81 |
+| SHA-256, 1 MiB (AWS-LC) | 1,527 | 6,032 | ×3.95 |
+| TLS 1.3 full handshake, X25519MLKEM768 (hybrid PQ) | 3,388 | 13,494 | ×3.98 |
+
+With the same four cores this node did 2.1 to 2.6 times the post-quantum work of the node above (110 to 160 percent
+more operations per second), and four cores again did 3.8 to 4.0 times the work of one.
+
+Raw output: [`results/2026-12-29_epyc-genoa-4vcpu_fips.txt`](results/2026-12-29_epyc-genoa-4vcpu_fips.txt).
+
+### One core
+
+| Operation | µs per op | ops / s (one core) | Note |
+|---|---:|---:|---|
+| ML-KEM-768 keygen (fips203, pure Rust) | 48.2 | 20,747 | FIPS 203 |
+| ML-KEM-768 encaps (fips203) | 45.7 | 21,873 |  |
+| ML-KEM-768 decaps (fips203) | 58.2 | 17,177 |  |
+| ML-KEM-768 keygen (AWS-LC) | 67.5 | 14,825 |  |
+| ML-KEM-768 encaps (AWS-LC) | 23.1 | 43,193 |  |
+| ML-KEM-768 decaps (AWS-LC) | 26.6 | 37,637 |  |
+| ML-DSA-44 keygen (fips204) | 133.7 | 7,479 | FIPS 204 |
+| ML-DSA-44 sign, 64 B (fips204) | 515.6 | 1,939 | hedged |
+| ML-DSA-44 verify (fips204) | 91.4 | 10,942 |  |
+| ML-DSA-65 keygen (fips204) | 229.3 | 4,361 | FIPS 204 |
+| ML-DSA-65 sign, 64 B (fips204) | 708.8 | 1,411 | hedged |
+| ML-DSA-65 verify (fips204) | 142.8 | 7,001 |  |
+| AES-256-GCM seal 1 KiB (AWS-LC) | 0.21 | 4,777,831 | 4892 MB/s |
+| AES-256-GCM seal 64 KiB (AWS-LC) | 3.62 | 276,434 | 18116 MB/s |
+| SHA-256, 1 MiB (AWS-LC) | 649.4 | 1,540 | 1615 MB/s |
+| SHA3-256, 1 MiB (sha3, pure Rust) | 2,475 | 404 | 424 MB/s |
+| full handshake, X25519MLKEM768 (hybrid PQ) | 283.1 | 3,532 | post-quantum; 3070 B on the wire, both sides on one core |
+| full handshake, SECP256R1MLKEM768 (hybrid PQ) | 336.6 | 2,970 | post-quantum; 3136 B on the wire, both sides on one core |
+| full handshake, SECP256R1 (classical) | 208.7 | 4,792 | not post-quantum; 864 B on the wire, both sides on one core |
 
 ## Result: ARM server (2 vCPU, aarch64)
 
@@ -107,7 +159,7 @@ With two cores the server does 1.9 to 2.0 times the work of one, on ARM as on x8
 ## Result: a newer-generation processor (2 vCPU virtual machine)
 
 The same program on a newer processor generation, for comparison. Per core it runs about two and a half times
-faster than the production node above, and SHA-256 and AES-GCM faster still, because that processor has
+faster than the first production node above (the older processor), and SHA-256 and AES-GCM faster still, because that processor has
 instructions for them that the older one lacks. The cost of the primitives depends on the processor generation far
 more than on the number of cores.
 
@@ -143,7 +195,7 @@ Raw output: [`results/`](results/).
 ## Reading the numbers
 
 - A post-quantum key exchange (ML-KEM-768) costs tens of microseconds; a post-quantum signature (ML-DSA-65)
-  about a millisecond on the production node and under half a millisecond on the newer processor. On one core
+  about a millisecond on the slowest node and under half a millisecond on the fastest processor measured. On one core
   that is about a thousand to tens of thousands of operations per second — post-quantum cryptography is not the
   bottleneck of a protected operation.
 - A full hybrid TLS 1.3 handshake (X25519MLKEM768) costs between about the same CPU as a classical one and one

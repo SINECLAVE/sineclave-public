@@ -123,7 +123,11 @@ More open-source verification tools will be added here as they are released.
 - **One core against four.** On a production node (4 vCPU, FIPS mode) four cores did 3.6 to 4.1 times the
   post-quantum work of one: 80,271 instead of 21,484 ML-KEM-768 key encapsulations per second, 3,773 instead of 998
   ML-DSA-65 signatures, 5,240 instead of 1,438 hybrid post-quantum TLS 1.3 handshakes. These are the standard
-  primitives, measured with the open tool in [`benchmarks/`](benchmarks/); anyone can repeat it.
+  primitives, measured with the open tool in [`benchmarks/`](benchmarks/); anyone can repeat it. These figures are
+  deliberately taken from the slowest processor we measured for this work, an older generation (Intel Skylake). A
+  second production node with the same four cores and a newer-generation processor did 2.1 to 2.6 times the
+  post-quantum work: 110 to 160 percent more operations per second (169,909 ML-KEM-768 key encapsulations, 8,270
+  ML-DSA-65 signatures, 13,494 hybrid post-quantum TLS 1.3 handshakes).
 - **Many protected objects.** A cluster node was tested with 100,000 to one million protected objects. Storing
   took 85 ms at 100,000, 0.15 s at 250,000 and 0.7 s at one million; reading back took 4 ms, 23 ms and 35 ms.
   At one million, memory stayed steady at about 1.2 GB and nothing was refused (our own test,
