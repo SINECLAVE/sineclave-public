@@ -1,6 +1,6 @@
 # Sineclave — public material
 
-Sineclave is a post-quantum data platform **without a stored key**. No complete key is ever stored: not on a
+Sineclave is a post-quantum data platform **without a stored key**. There is no key to steal: not on a
 server, not in a database, not in a backup, not with an administrator, not with the client, not in the cloud,
 and not with the vendor. It is developed by MARANT, d.o.o., Zagreb, and offered for
 strategic acquisition or exclusive licensing — see [sineclave.com](https://sineclave.com).
