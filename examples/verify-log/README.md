@@ -48,6 +48,22 @@ Log https://trustnode.sineclave.com (trustnode1), signed state: 1 entry at 2026-
 Exit code: `0` the log verified and every file given was found, `1` a file was not found, `2` the log did not verify
 or could not be read.
 
+## Try to fool it
+
+```sh
+python tamper_test.py            # a made-up log of 200 entries, signed with throw-away keys; works offline
+python tamper_test.py --live     # a copy of the real public log
+```
+
+The test changes copies of a log on your computer and runs the script above on each of them: characters changed one
+at a time, entries removed, swapped, repeated or invented, the newest entries hidden, the signed state and its
+signatures altered, the whole log signed with somebody else's keys, and the past rewritten and signed with the genuine
+keys. Every copy has to be refused. The log server is only read, never changed. Our runs of 2 January 2027: 1,916 of
+1,916 changes noticed in the made-up log, 524 of 524 in a copy of the public log, which then had 4 entries.
+
+The last case, a past rewritten by whoever holds the genuine keys, is noticed only on a computer that saw the log
+before; that is why the script remembers what it saw.
+
 ## Key fingerprints
 
 SHA-256 of the two public keys that sign the log of `trustnode1`:

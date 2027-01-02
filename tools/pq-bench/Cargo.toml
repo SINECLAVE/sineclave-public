@@ -1,6 +1,6 @@
 [package]
 name = "sineclave-pq-bench"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "Reproducible micro-benchmarks of the standard post-quantum and classical primitives Sineclave builds on (FIPS 203/204, hybrid TLS 1.3)."

@@ -1,5 +1,7 @@
 //! sineclave-pq-bench — micro-benchmarks of standard primitives (no Sineclave protocol code).
 //! Usage: sineclave-pq-bench [--json out.json] [--quick] [--all-cores]
+//!        sineclave-pq-bench --vectors DIR      NIST test vectors instead of timings (see README.md)
+mod acvp;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -225,6 +227,12 @@ fn sustav() -> serde_json::Value {
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    if let Some(i) = a.iter().position(|x| x == "--vectors") {
+        let Some(mapa) = a.get(i + 1) else { eprintln!("usage: --vectors DIR"); std::process::exit(2) };
+        #[cfg(feature = "fips")]
+        println!("AWS-LC in FIPS mode: {}", aws_lc_rs::try_fips_mode().is_ok());
+        std::process::exit(if acvp::provjeri(mapa) { 0 } else { 1 });
+    }
     let brzo = a.iter().any(|x| x == "--quick");
     let svi = a.iter().any(|x| x == "--all-cores");
     let json = a.iter().position(|x| x == "--json").and_then(|i| a.get(i + 1)).cloned();

@@ -109,9 +109,9 @@ The software is not published here. The measurement report is available on reque
 | [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md) | How each published figure was obtained, and which figures are models rather than measurements |
 | [`docs/STRESS_TESTS.md`](docs/STRESS_TESTS.md) | Fault and saturation tests: nodes made to crash, lie or go silent during operation, and what came back |
 | [`benchmarks/`](benchmarks/) | Timings of the post-quantum primitives (ML-KEM, ML-DSA, hybrid TLS 1.3), including the FIPS 140-3 validated module |
-| [`tools/pq-bench/`](tools/pq-bench/) | Open-source (Apache-2.0) benchmark program that produced them — build and run it yourself |
-| [`examples/verify-timestamp/`](examples/verify-timestamp/) | Get and verify a post-quantum RFC 3161 time-stamp from the public Trust Node, using OpenSSL only |
-| [`examples/verify-log/`](examples/verify-log/) | Check the public log of Sineclave Trust Node (ECDSA P-384 and ML-DSA-65 signatures, every entry) and look a file up in it, with one script |
+| [`tools/pq-bench/`](tools/pq-bench/) | Open-source (Apache-2.0) benchmark program that produced them — build and run it yourself; it also runs the official NIST test vectors for ML-KEM and ML-DSA on the same libraries |
+| [`examples/verify-timestamp/`](examples/verify-timestamp/) | Get and verify a post-quantum RFC 3161 time-stamp from the public Trust Node, using OpenSSL only, and a test that tries to get a changed file past it |
+| [`examples/verify-log/`](examples/verify-log/) | Check the public log of Sineclave Trust Node (ECDSA P-384 and ML-DSA-65 signatures, every entry) and look a file up in it, with one script, and a test that tries to fool that script |
 | [`examples/store-node/`](examples/store-node/) | Encrypt a file with post-quantum cryptography on your own computer and store it on the public test server, with one script |
 | [`SECURITY.md`](SECURITY.md) | How to report a security issue |
 

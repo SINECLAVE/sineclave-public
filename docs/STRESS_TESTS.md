@@ -55,6 +55,7 @@ Run on the release that went to production on 28 December 2026.
 |---|---|
 | **Production cluster:** every node replaced with the new release, one node at a time, while the cluster stayed in service (28 December 2026) | the cluster stayed in its normal state throughout; no node was excluded; every node rejoined by itself |
 | The same sequence rehearsed beforehand on a test cluster, with a protected read checked after every step | every read correct |
+| Rehearsal for the next release (January 2027, test cluster on one machine, not production): nodes replaced one at a time, so that the old and the new release worked side by side | every protected read correct; new data stored after the last step; every node rejoined by itself; no node was excluded |
 
 ### Losing key-service nodes
 

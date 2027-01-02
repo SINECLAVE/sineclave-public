@@ -42,6 +42,18 @@ openssl ts -verify -data contract.pdf -in contract.pdf.tsr -CAfile sineclave-tru
 ```
 </details>
 
+## Try to fool it
+
+Once you have a token, try to get a changed file past it:
+
+```sh
+./tamper_test.sh contract.pdf
+```
+
+It needs only OpenSSL, sends nothing and works on copies. It changes one bit in one byte at a time (every byte of a
+small file, 200 places in a larger one), cuts and lengthens the file, and changes the year inside the token. Every one
+of these has to fail the check.
+
 ## Limits of the public demonstration
 
 - 5 time-stamps per minute per IP address. Beyond that the service answers HTTP 429.
